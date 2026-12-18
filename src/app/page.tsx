@@ -191,8 +191,8 @@ export default function Home() {
                   sizes="112px"
                 />
                 <p className="bubble">
-                  Water under the kitchen sink this morning. Do I need someone
-                  today?
+                  Found a leak under the kitchen sink this morning. Do I need
+                  someone today?
                 </p>
               </div>
               <div className="msg him">
