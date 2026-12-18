@@ -37,7 +37,7 @@ import {
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-// Hero (Seva, 2026-12-17): three slides that change by themselves. Each slide is one real job: the large photo is
+// Hero (Seva, 2026-12-17): six slides that change by themselves. Each slide is one real job: the large photo is
 // the finished work, the small photo in the text thread is the same job before we came, and both link to the job.
 // UNCONFIRMED: the texts are examples, not real exchanges (question 8), labeled "Example" on screen. The visit
 // times in the replies are made up for the example.
@@ -68,6 +68,36 @@ const heroStories: HeroStory[] = [
     ask: "Outside faucet drips even when it's shut. Can it wait?",
     reply: "It can wait a day. Close the valve for that line inside. We can come tomorrow at 10.",
   },
+  {
+    slug: "clog-trap-and-faucet-repairs-montgomery-township-nj",
+    label: "Bathroom sink",
+    after: 7,
+    before: 2,
+    // The faucet sits low in this photo, behind the text thread: enlarge the photo from its bottom edge.
+    zoom: { scale: 1.5, origin: "50% 100%" },
+    ask: "Bathroom sink won't drain. Here's what's under it.",
+    reply: "That flex piece catches everything. Skip the drain cleaner. We can come tomorrow at 1.",
+  },
+  {
+    slug: "toilet-shut-off-valve-replacement-south-philadelphia-pa",
+    label: "Toilet valve",
+    after: 2,
+    before: 1,
+    // Same reason: the new valve is in the lower right, where the thread covers the photo.
+    zoom: { scale: 1.5, origin: "100% 100%" },
+    ask: "The valve behind the toilet is rusty and the floor is wet.",
+    reply: "Don't force that handle. Put a towel under it. We can be there today at 4.",
+  },
+  {
+    slug: "main-shut-off-valve-replacement-south-philadelphia-pa",
+    label: "Main shut-off valve",
+    after: 2,
+    before: 1,
+    // The valve is in the upper part of this tall photo.
+    position: "50% 22%",
+    ask: "Main valve in the basement is rusted and won't turn. Is that a problem?",
+    reply: "It is if a pipe breaks. Don't force it. We can swap it tomorrow at 11.",
+  },
 ].map((c) => {
   const project = getProject(c.slug);
   if (!project) throw new Error(`home: no project ${c.slug}`);
@@ -83,7 +113,7 @@ const heroStories: HeroStory[] = [
     href: projectHref(project.slug),
     label: c.label,
     place: place(project),
-    main: { src: photoSrc(after.out), alt: after.alt },
+    main: { src: photoSrc(after.out), alt: after.alt, zoom: c.zoom },
     thumb: { src: photoSrc(before.out), alt: before.alt, ...photoSize(before.out), position: c.position },
     ask: c.ask,
     reply: c.reply,
@@ -223,6 +253,10 @@ export default function Home() {
       <div className="trust">
         <div className="wrap">
           <ul>
+            <li>
+              {/* Seva, 2026-12-17. UNCONFIRMED with Roman: the reply time (business.replyWithin). */}
+              <b>Answer within {business.replyWithin}</b>to your text or call
+            </li>
             <li>
               {/* Seva, 2026-12-17: "100% satisfied customers" in place of "Hired 292 times". */}
               <b>100% satisfied customers</b>hired {tt.hiredCount} times on Thumbtack

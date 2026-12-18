@@ -227,8 +227,8 @@ h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw
 
 /* trust strip: a card that sits across the hero edge */
 .trust { position: relative; z-index: 2; margin-top: -50px; }
-.trust ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border: 1px solid var(--line); }
-.trust li { padding: 20px 22px; border-left: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.trust ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.05fr 1.3fr .85fr 1fr .9fr; background: #fff; border: 1px solid var(--line); }
+.trust li { padding: 20px 20px; border-left: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 .trust li:first-child { border-left: 0; }
 .trust b { display: block; font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); margin-bottom: 2px; }
 
@@ -1185,8 +1185,10 @@ html { scroll-behavior: smooth; }
   .thread { left: 24px; bottom: -44px; }
   .grid { grid-template-columns: repeat(2, 1fr); }
   .trust ul { grid-template-columns: repeat(2, 1fr); }
-  .trust li:nth-child(odd) { border-left: 0; }
-  .trust li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  /* Five items in two columns: the first (reply time) takes the whole row. */
+  .trust li:first-child { grid-column: 1 / -1; }
+  .trust li:nth-child(even) { border-left: 0; }
+  .trust li:nth-child(n+2) { border-top: 1px solid var(--line); }
   .lead .wrap { grid-template-columns: 1fr; gap: 32px; }
   .footer .cols { grid-template-columns: 1fr 1fr; }
   .gallery, .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

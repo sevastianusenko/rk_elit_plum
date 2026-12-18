@@ -14,7 +14,8 @@ export type HeroStory = {
   href: string;
   label: string;
   place: string | null;
-  main: { src: string; alt: string };
+  /** zoom: enlarges the photo from one point, for a subject that would sit behind the thread. */
+  main: { src: string; alt: string; zoom?: { scale: number; origin: string } };
   thumb: { src: string; alt: string; width: number; height: number; position?: string };
   ask: string;
   reply: string;
@@ -47,6 +48,11 @@ export function HeroStories({
               sizes="(max-width: 760px) 80vw, 420px"
               loading={i === 0 ? "eager" : "lazy"}
               {...(i === 0 ? { fetchPriority: "high" as const } : {})}
+              style={
+                s.main.zoom
+                  ? { transform: `scale(${s.main.zoom.scale})`, transformOrigin: s.main.zoom.origin }
+                  : undefined
+              }
             />
             <span className="collage-tag">
               {s.label}
