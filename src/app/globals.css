@@ -371,6 +371,66 @@ h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw
 .page p { max-width: 60ch; }
 .page ul.links { margin: 24px 0 0; padding-left: 20px; }
 .page ul.links a { color: var(--blue); font-weight: 600; }
+/* 404 page (src/app/not-found.tsx) */
+.nf { background: var(--tint); overflow: hidden; }
+.nf .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; padding-top: 64px; padding-bottom: 72px; }
+.nf h1 { font-size: clamp(34px, 4vw, 52px); }
+.nf-lede { max-width: 50ch; margin: 22px 0 0; font-size: 18px; }
+.nf-lede a { color: var(--blue); font-weight: 700; white-space: nowrap; }
+.nf-lede a:hover { text-decoration: underline; }
+.nf-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+.nf-art { display: block; width: 100%; max-width: 520px; height: auto; justify-self: end; overflow: visible; }
+.nf-num { font-family: var(--display); font-weight: 800; font-size: 208px; fill: var(--ink); letter-spacing: -.02em; }
+.nf-wall { fill: none; stroke: var(--copper); stroke-width: 18; }
+.nf-bore { fill: none; stroke: #fff; stroke-width: 13; }
+.nf-flow { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 26; opacity: .5; }
+.nf-fit rect, .nf-stem { fill: #fff; stroke: var(--copper); stroke-width: 2; }
+.nf-fit path { fill: none; stroke: var(--copper); stroke-width: 1.5; opacity: .6; }
+.nf-ring { fill: var(--ink); }
+.nf-face { fill: #fff; stroke: var(--copper); stroke-width: 3; }
+.nf-tick { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.nf-tick-hi { stroke: var(--copper); }
+.nf-needle path { fill: none; stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+.nf-hub { fill: var(--ink); }
+.nf-drop { fill: var(--blue); transform-box: fill-box; transform-origin: 50% 0; }
+.nf-puddle { fill: var(--blue); opacity: .22; transform-box: fill-box; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .nf-flow { animation: flow 9s linear infinite; }
+  .nf-needle { animation: nf-needle 3.2s ease-in-out infinite; }
+  .nf-drop { animation: nf-drop 2.8s ease-in infinite; }
+  .nf-puddle { animation: nf-puddle 2.8s ease-out infinite; }
+}
+@keyframes nf-needle { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(7deg); } 45% { transform: rotate(-2deg); } 60% { transform: rotate(3deg); } 75% { transform: rotate(0deg); } }
+@keyframes nf-drop { 0% { transform: scale(.2); opacity: 0; } 28%, 50% { transform: scale(1); opacity: 1; } 80% { transform: translateY(26px); opacity: 1; } 82%, 100% { transform: translateY(27px); opacity: 0; } }
+@keyframes nf-puddle { 0%, 80% { transform: scaleX(1); opacity: .22; } 86% { transform: scaleX(1.28); opacity: .34; } 100% { transform: scaleX(1); opacity: .22; } }
+.nf-more { padding: 64px 0 88px; }
+.nf-tiles { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.nf-tiles a { position: relative; display: block; height: 100%; padding: 20px 52px 20px 22px; background: #fff; border: 1px solid var(--line); transition: border-color .15s, box-shadow .15s; }
+.nf-tiles b { display: block; font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.25; color: var(--ink); }
+.nf-tiles span { display: block; margin-top: 5px; font-size: 15.5px; line-height: 1.45; color: var(--muted); }
+.nf-tiles a::after { content: ""; position: absolute; right: 24px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-right: 2px solid #8fa1ac; border-top: 2px solid #8fa1ac; transform: rotate(45deg); transition: transform .15s, border-color .15s; }
+.nf-tiles a:hover { border-color: var(--blue); box-shadow: 0 6px 18px rgba(18, 48, 63, .08); }
+.nf-tiles a:hover b { color: var(--blue); }
+.nf-tiles a:hover::after { border-color: var(--blue); transform: translateX(4px) rotate(45deg); }
+.nf-pop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 30px 0 0; font-size: 16px; }
+.nf-pop span { color: var(--muted); }
+.nf-pop a { color: var(--blue); font-weight: 600; }
+.nf-pop a:hover { text-decoration: underline; }
+@media (max-width: 1080px) {
+  .nf .wrap { grid-template-columns: 1fr; gap: 36px; padding-top: 48px; padding-bottom: 48px; }
+  .nf-art { justify-self: center; max-width: 420px; }
+  .nf-tiles { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .nf .wrap { padding-top: 36px; padding-bottom: 40px; }
+  .nf-lede { font-size: 17px; }
+  .nf-actions .btn { flex: 1 1 100%; }
+  .nf-art { max-width: 320px; }
+  .nf-more { padding: 44px 0 64px; }
+  .nf-tiles { grid-template-columns: 1fr; gap: 12px; }
+  .nf-pop { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .nf-pop a { display: flex; align-items: center; min-height: 40px; }
+}
 
 /* page head for inner pages (projects, later services and areas) */
 .phead { background: var(--tint); padding: 44px 0 56px; }
