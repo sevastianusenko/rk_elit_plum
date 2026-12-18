@@ -1,6 +1,6 @@
 // JSON-LD builders. One place for the business node, so every page points at the same @id.
-// Rules (plan/BUILD-PLAN.md, stage 8): no AggregateRating, no license (the PA registration is not one), no hours or
-// street until Roman confirms them.
+// Rules (plan/BUILD-PLAN.md, stage 8): no AggregateRating, no license (the PA registration is not one), no street
+// until Roman confirms it. Hours: Mon–Sat 8–6 (Seva, 2026-12-18), as on Google Business Profile.
 import { business } from "@/lib/business";
 import { regionPages } from "@/lib/cities";
 import { photoSrc, projects, serviceLabel } from "@/lib/projects";
@@ -37,6 +37,12 @@ export function businessNode() {
       addressCountry: business.address.country,
     },
     areaServed: regionPages.map((r) => ({ "@type": "AdministrativeArea", name: r.name })),
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: business.hours.days.map((d) => `https://schema.org/${d}`),
+      opens: business.hours.opens,
+      closes: business.hours.closes,
+    },
     hasCredential: {
       "@type": "EducationalOccupationalCredential",
       name: "Pennsylvania Home Improvement Contractor Registration",

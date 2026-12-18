@@ -12,7 +12,7 @@ import { photoSize, photoSrc, projects } from "@/lib/projects";
 import { reviewSource } from "@/lib/reviews";
 import { HeroLines } from "@/components/HeroLines";
 
-// Hours: times only, the days are not confirmed yet (question 1). The street isn't shown until question 2.
+// Hours: Mon–Sat 8–6 (Seva, 2026-12-18). The street isn't shown until question 2.
 // The reply time is business.replyWithin, the same as on the home and About pages.
 export const metadata: Metadata = {
   title: "Contact us: call or text a photo",

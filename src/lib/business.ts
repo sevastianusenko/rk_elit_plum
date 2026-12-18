@@ -22,10 +22,10 @@ export const business = {
     country: "US",
   },
   serviceArea: "Bucks County, Philadelphia & New Jersey",
-  // Hours from Roman via Seva, 2026-12-09. Which days is not known yet (question 1), so no days are shown and the
-  // schema has no openingHoursSpecification until they are.
+  // Hours from Roman via Seva, 2026-12-09; days Monday to Saturday from Seva, 2026-12-18 (same as Google Business Profile).
   hours: {
-    label: "8 am to 6 pm",
+    label: "Mon–Sat, 8 am to 6 pm",
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     opens: "08:00",
     closes: "18:00",
   },

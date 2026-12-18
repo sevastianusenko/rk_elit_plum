@@ -7,7 +7,7 @@ import { serviceGroups, serviceHref } from "@/lib/services";
 import { abs } from "@/lib/site";
 
 // llms.txt (llmstxt.org): a plain summary of the site for AI search tools, built from the same data as the pages.
-// Same rules as the site: no prices, no street until Roman confirms it, no gas work. Hours are times only, no days yet.
+// Same rules as the site: no prices, no street until Roman confirms it, no gas work. Hours: Mon–Sat 8–6.
 export function GET() {
   const a = business.address;
   const lines = [
