@@ -4,6 +4,7 @@ import { HeroLines } from "@/components/HeroLines";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ReviewWall } from "@/components/ReviewWall";
+import { Verified } from "@/components/Verified";
 import { LeadForm } from "@/components/LeadForm";
 import { business, smsHref, telHref } from "@/lib/business";
 import { serviceLabel } from "@/lib/projects";
@@ -218,7 +219,10 @@ export default function ReviewsPage() {
                         {initials(r.name)}
                       </span>
                       <span>
-                        <b>{r.name}</b>
+                        <b>
+                          {r.name}
+                          <Verified />
+                        </b>
                         <span>
                           {slug ? (
                             <Link href={serviceHref(slug)}>

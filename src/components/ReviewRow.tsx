@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ReviewText } from "@/components/ReviewText";
 import { ThumbtackLink } from "@/components/ThumbtackLink";
+import { Verified } from "@/components/Verified";
 import { business } from "@/lib/business";
 import { hasDate, initials, reviewRow, reviewSource, type ReviewPick } from "@/lib/reviews";
 
@@ -8,7 +9,7 @@ import { hasDate, initials, reviewRow, reviewSource, type ReviewPick } from "@/l
 // `picks` are the page's own reviews and come first; the rest is filled in by reviewRow().
 // The cards look like the review cards people know from Google (Seva, 2026-12-17): round initials, name, date,
 // where the review is from. No stars on a card: the score of each review was not collected, only the overall one.
-// "Hired on Thumbtack" is true for every review we have (assets/thumbtack/reviews.json).
+// "Hired on Thumbtack" is true for every review we have (assets/thumbtack/reviews.json); the Verified mark says the same.
 
 export function ReviewRow({
   picks,
@@ -54,7 +55,10 @@ export function ReviewRow({
                   </span>
                   <span className="g-who">
                     <b>{r.name}</b>
-                    <span>{hasDate(r) ? r.date : r.service}</span>
+                    <span>
+                      {hasDate(r) ? r.date : r.service}
+                      <Verified />
+                    </span>
                   </span>
                   <span className="g-src">{reviewSource}</span>
                 </figcaption>
