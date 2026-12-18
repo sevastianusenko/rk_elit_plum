@@ -192,6 +192,38 @@ h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw
 .him .bubble { background: var(--tint); color: var(--ink); border-bottom-left-radius: 5px; }
 .thread-foot { margin-top: 9px; font-size: 12.5px; color: var(--muted); }
 .thread-foot b { color: var(--ink); font-weight: 600; }
+/* Hero slides (HeroStories.tsx): the scenes share one grid cell, so the card keeps the height of the tallest one.
+   In a scene the customer's message comes in, then the three dots, then our reply. The bar under the thread fills
+   up and the slide changes when it is full; pointing at the hero or tabbing into it pauses the bar. */
+.scenes { display: grid; }
+.scene { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.scene.on { visibility: visible; opacity: 1; }
+.scene .msg.him { display: grid; justify-items: start; }
+.scene .msg.him > * { grid-area: 1 / 1; }
+.typing { align-self: start; display: inline-flex; gap: 4px; padding: 13px 14px; border-radius: 17px; border-bottom-left-radius: 5px; background: var(--tint); opacity: 0; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.scene.on .msg.me { animation: msg-in .45s .2s cubic-bezier(.2, .7, .2, 1) both; }
+.scene.on .typing { animation: typing-show 1.5s 1s both; }
+.scene.on .typing i { animation: typing-dot .9s infinite; }
+.scene.on .typing i:nth-child(2) { animation-delay: .15s; }
+.scene.on .typing i:nth-child(3) { animation-delay: .3s; }
+.scene.on .him .bubble { animation: msg-in .45s 2.5s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes typing-show { 0% { opacity: 0; } 15%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes typing-dot { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-3px); opacity: 1; } }
+.stories .thread-foot { margin-top: 12px; }
+.segs { display: flex; gap: 6px; margin: 6px 0 -8px; }
+.seg { flex: 1; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
+.seg i { display: block; position: relative; width: 100%; height: 3px; background: var(--line); overflow: hidden; }
+.seg i::after { content: ""; position: absolute; inset: 0; background: var(--blue); transform: scaleX(0); transform-origin: left; }
+.seg.done i::after { transform: none; }
+.seg.on i::after { animation: seg-fill 9s linear both; }
+.seg:hover i { background: #b9c8d1; }
+@keyframes seg-fill { to { transform: none; } }
+@media (hover: hover) { .hv:hover .seg.on i::after { animation-play-state: paused; } }
+.hv:has(:focus-visible) .seg.on i::after { animation-play-state: paused; }
+.hv-slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity .7s, visibility 0s .7s; }
+.hv-slide.on { opacity: 1; visibility: visible; transition: opacity .7s; }
 
 /* trust strip: a card that sits across the hero edge */
 .trust { position: relative; z-index: 2; margin-top: -50px; }
@@ -791,7 +823,7 @@ h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw
 .hv-main { position: absolute; left: 0; top: 0; width: 80%; aspect-ratio: 4 / 5; border-bottom: 4px solid var(--copper); }
 .hv-main .collage-tag { top: 10px; bottom: auto; }
 .hv-side { position: absolute; right: 0; top: 40px; z-index: 1; width: 34%; aspect-ratio: 4 / 5; border: 8px solid #fff; animation-delay: .1s; }
-.hv-side .collage-tag { left: 6px; bottom: 6px; }
+.hv-side .collage-tag { left: 6px; top: 6px; bottom: auto; }
 .hv .thread { left: auto; right: -14px; bottom: 0; width: 304px; }
 
 /* Home: split section heads, how-it-works band, article cards, framed map */
@@ -1348,6 +1380,9 @@ html { scroll-behavior: smooth; }
   .collage-item, .thread, .bg-lines .flow, .map-flow, .map-base .halo, .area-map.seen .map-towns a, .area-map.seen .map-base { animation: none; }
   .town-list .go { transition: none; }
   .car-track { scroll-behavior: auto; }
+  .scene.on .msg.me, .scene.on .typing, .scene.on .typing i, .scene.on .him .bubble, .seg.on i::after { animation: none; }
+  .seg.on i::after { transform: none; }
+  .hv-slide, .hv-slide.on { transition: none; }
 }
 
 .small-jobs-h3 { font-size: clamp(22px, 2.4vw, 27px); margin: 0; }

@@ -139,14 +139,14 @@ export default function AboutPage() {
                 Call us
               </a>
             </div>
-            {/* Three facts only (Seva, 2026-12-11): rating, reply time, warranty. "1 day" is Seva's word. */}
+            {/* Three facts only (Seva, 2026-12-11): rating, reply time, warranty. The reply time is business.replyWithin. */}
             <ul className="about-facts">
               <li>
                 <b>{tt.rating} ★</b>from {tt.reviewCount} reviews on{" "}
                 <ThumbtackLink>{reviewSource}</ThumbtackLink>
               </li>
               <li>
-                <b>1 day</b>to answer your request
+                <b>{business.replyWithin}</b>to answer your request
               </li>
               <li>
                 <b>1 year</b>warranty on our labor

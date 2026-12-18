@@ -24,6 +24,7 @@ import {
 import mapData from "@/data/area-map.json";
 import { articleCover } from "@/lib/blog-photos";
 import { ReviewRow } from "@/components/ReviewRow";
+import { HeroStories, type HeroStory } from "@/components/HeroStories";
 import { getServicePage } from "@/lib/service-pages";
 import {
   articleHref,
@@ -36,26 +37,70 @@ import {
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-// Hero: one large "after" photo and one small one, each linking to its project page. The kitchen sink is the everyday
-// repair, the cast iron stack the big one, the same range the services heading names.
-const heroPhotos = [
+// Hero (Seva, 2026-12-17): three slides that change by themselves. Each slide is one real job: the large photo is
+// the finished work, the small photo in the text thread is the same job before we came, and both link to the job.
+// UNCONFIRMED: the texts are examples, not real exchanges (question 8), labeled "Example" on screen. The visit
+// times in the replies are made up for the example.
+const heroStories: HeroStory[] = [
   {
     slug: "kitchen-sink-trap-replacement-west-philadelphia-pa",
-    photo: "kitchen-sink-trap-replacement-west-philadelphia-pa-3.jpg",
     label: "Kitchen sink",
-    alt: "Stainless pull-down kitchen faucet running water into a stainless sink, subway tile backsplash behind.",
+    after: 3,
+    before: 1,
+    // Keeps the blurred patch near the top of this photo out of the small picture.
+    position: "50% 88%",
+    ask: "Found a leak under the kitchen sink this morning. Do I need someone today?",
+    reply: "That trap is corroded through. Put a bowl under it. We can be there tomorrow at 9.",
   },
   {
-    slug: "cast-iron-stack-replacement-ardmore-pa",
-    photo: "cast-iron-stack-replacement-ardmore-pa-6.jpg",
-    label: "Cast iron stack",
-    alt: "PVC wye and branch joined to old cast iron by a rubber coupling, stone wall behind.",
+    slug: "corroded-tub-drain-and-supply-lines-ambler-pa",
+    label: "Tub drain",
+    after: 8,
+    before: 1,
+    ask: "Ceiling under our bathroom is wet and peeling. What do I do?",
+    reply: "Looks like the tub drain above it. Don't use that tub. We can be there today at 2.",
+  },
+  {
+    slug: "outdoor-faucet-replacement-wynnefield-philadelphia-pa",
+    label: "Outdoor faucet",
+    after: 3,
+    before: 1,
+    ask: "Outside faucet drips even when it's shut. Can it wait?",
+    reply: "It can wait a day. Close the valve for that line inside. We can come tomorrow at 10.",
   },
 ].map((c) => {
   const project = getProject(c.slug);
   if (!project) throw new Error(`home: no project ${c.slug}`);
-  return { ...c, project };
+  const shot = (n: number) => {
+    const ph = project.photos.find((x) => x.out === `${c.slug}-${n}.jpg`);
+    if (!ph) throw new Error(`home: no photo ${n} in ${c.slug}`);
+    return ph;
+  };
+  const after = shot(c.after);
+  const before = shot(c.before);
+  return {
+    key: c.slug,
+    href: projectHref(project.slug),
+    label: c.label,
+    place: place(project),
+    main: { src: photoSrc(after.out), alt: after.alt },
+    thumb: { src: photoSrc(before.out), alt: before.alt, ...photoSize(before.out), position: c.position },
+    ask: c.ask,
+    reply: c.reply,
+  };
 });
+
+// The small photo beside the slides stays: the cast iron stack is the big job next to the everyday repairs.
+const heroSide = (() => {
+  const project = getProject("cast-iron-stack-replacement-ardmore-pa");
+  if (!project) throw new Error("home: no project cast-iron-stack-replacement-ardmore-pa");
+  return {
+    project,
+    photo: "cast-iron-stack-replacement-ardmore-pa-6.jpg",
+    label: "Cast iron stack",
+    alt: "PVC wye and branch joined to old cast iron by a rubber coupling, stone wall behind.",
+  };
+})();
 
 // "How it works" (Seva, 2026-12-17): the three steps are shown on one real job, a clogged laundry tub in West
 // Philadelphia (K25). Its three photos are the tub full of water, the sludge that came out, and the new trap.
@@ -118,7 +163,8 @@ export default function Home() {
             </p>
             <h1>
               Plumber in Bucks County, Philadelphia &amp; New Jersey.{" "}
-              <em>Text a photo, we&apos;ll tell you what it is.</em>
+              {/* UNCONFIRMED: the reply time (business.replyWithin) is Seva's word, 2026-12-17. */}
+              <em>Text a photo, we answer within an hour.</em>
             </h1>
             {/* UNCONFIRMED: "usually the same day or the next" (question 4). */}
             <p className="lede">
@@ -148,60 +194,28 @@ export default function Home() {
           </div>
 
           <div className="hv">
-            {heroPhotos.map((c, i) => (
-              <Link
-                className={`collage-item ${i === 0 ? "hv-main" : "hv-side"}`}
-                href={projectHref(c.project.slug)}
-                key={c.slug}
-              >
-                <Image
-                  src={photoSrc(c.photo)}
-                  alt={c.alt}
-                  fill
-                  sizes={
-                    i === 0
-                      ? "(max-width: 760px) 80vw, 420px"
-                      : "(max-width: 760px) 40vw, 200px"
-                  }
-                  loading="eager"
-                  {...(i === 0 ? { fetchPriority: "high" as const } : {})}
-                />
-                <span className="collage-tag">
-                  {c.label}
-                  <small>{place(c.project)}</small>
-                </span>
-              </Link>
-            ))}
-            {/* UNCONFIRMED: example exchange, not a real one (question 8). Labeled "Example" on screen. */}
-            <div
-              className="thread"
-              role="figure"
-              aria-label={`Example of a text exchange with ${business.brand}`}
+            <HeroStories
+              stories={heroStories}
+              phone={business.phone.display}
+              brand={business.brand}
+              replyWithin={business.replyWithin}
+            />
+            <Link
+              className="collage-item hv-side"
+              href={projectHref(heroSide.project.slug)}
             >
-              <div className="thread-head">
-                <span>Example: text to {business.phone.display}</span>
-              </div>
-              <div className="msg me">
-                <Image
-                  className="msg-img"
-                  src="/img/chrome-p-trap-under-sink.jpg"
-                  alt="Photo of the pipes under a kitchen sink"
-                  width={450}
-                  height={600}
-                  sizes="112px"
-                />
-                <p className="bubble">
-                  Found a leak under the kitchen sink this morning. Do I need
-                  someone today?
-                </p>
-              </div>
-              <div className="msg him">
-                <p className="bubble">
-                  That&apos;s the slip nut on the trap. Not an emergency. Put a
-                  bowl under it and we&apos;ll set a time.
-                </p>
-              </div>
-            </div>
+              <Image
+                src={photoSrc(heroSide.photo)}
+                alt={heroSide.alt}
+                fill
+                sizes="(max-width: 760px) 40vw, 200px"
+                loading="eager"
+              />
+              <span className="collage-tag">
+                {heroSide.label}
+                <small>{place(heroSide.project)}</small>
+              </span>
+            </Link>
           </div>
         </div>
       </section>

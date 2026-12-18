@@ -49,6 +49,9 @@ export const business = {
     url: "https://www.thumbtack.com/pa/southampton/repiping-specialists/primeplumb/service/531261022339538953",
   },
   warranty: "1-year warranty on labor",
+  // How fast we answer a text or a request. UNCONFIRMED with Roman: "1 hour" is Seva's word (2026-12-17, was "1 day").
+  // Shown on the home hero, About and Contact.
+  replyWithin: "1 hour",
   profiles: [] as string[],
 } as const;
 

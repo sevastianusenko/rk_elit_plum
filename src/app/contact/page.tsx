@@ -13,7 +13,7 @@ import { reviewSource } from "@/lib/reviews";
 import { HeroLines } from "@/components/HeroLines";
 
 // Hours: times only, the days are not confirmed yet (question 1). The street isn't shown until question 2.
-// "Within 1 day" is Seva's word (2026-12-11), the same as on the About page.
+// The reply time is business.replyWithin, the same as on the home and About pages.
 export const metadata: Metadata = {
   title: "Contact us: call or text a photo",
   description: `Call or text ${business.phone.display}, or send the form with a photo of the problem. ${business.brand} is based in ${business.address.city}, ${business.address.region}, and works across Bucks County, Philadelphia and New Jersey.`,
@@ -255,7 +255,7 @@ export default function ContactPage() {
               <Icon name="clock" />
               <span>
                 <b>{business.hours.label}</b>
-                We answer within 1 day
+                We answer within {business.replyWithin}
               </span>
             </li>
             <li>
