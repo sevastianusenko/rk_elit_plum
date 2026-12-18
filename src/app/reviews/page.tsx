@@ -9,6 +9,7 @@ import { business, smsHref, telHref } from "@/lib/business";
 import { serviceLabel } from "@/lib/projects";
 import {
   hasDate,
+  initials,
   newestFirst,
   publicReviews,
   reviewServiceSlug,
@@ -88,15 +89,6 @@ const summary = [
     ),
   },
 ];
-
-const initials = (name: string) =>
-  name
-    .replace(/[^A-Za-z ]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join("");
 
 export default function ReviewsPage() {
   const tt = business.thumbtack;

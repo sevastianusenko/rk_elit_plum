@@ -27,6 +27,16 @@ export const hasDate = (r: Review) => !/ago$/.test(r.date);
 const time = (r: Review) => (hasDate(r) ? Date.parse(r.date) : 0);
 export const newestFirst = (a: Review, b: Review) => time(b) - time(a);
 
+/** Letters for the round mark beside a reviewer's name: "Ansah K." → "AK". */
+export const initials = (name: string) =>
+  name
+    .replace(/[^A-Za-z ]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
 /** Thumbtack category → our service page, so each review can link to the work it is about. */
 const categoryPage: Record<string, string> = {
   "Plumbing Pipe Repair": "leak-repair",
@@ -111,7 +121,7 @@ const rowPool = (
 });
 
 /** The page's own picks first, then reviews about the same service, then the rest of the pool. */
-export function reviewRow(picks: ReviewPick[], service?: string, total = 9): { review: Review; quote?: string }[] {
+export function reviewRow(picks: ReviewPick[], service?: string, total = 6): { review: Review; quote?: string }[] {
   const out: { review: Review; quote?: string }[] = picks.map((p) => ({
     review: getReview(p.name, p.date, p.quote),
     quote: p.quote,

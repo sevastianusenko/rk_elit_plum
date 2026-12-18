@@ -546,19 +546,35 @@ h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw
 .cust-photo figcaption { margin-top: 10px; font-size: 14.5px; line-height: 1.45; color: var(--muted); }
 .car-track > li { scroll-snap-align: start; }
 .car-sub { margin: 14px 0 0; max-width: 52ch; }
-/* reviews row */
-.rev-car { margin-top: 0; }
-.rev-car .car-track { margin-top: 36px; }
-.rev-car .car-track > li { display: flex; }
-.rev-car .review { width: 100%; display: flex; flex-direction: column; padding: 28px 28px 24px; }
-.rev-car .review::before { content: "“"; display: block; height: 32px; font-family: var(--body); font-weight: 800; font-size: 64px; line-height: 1; color: var(--copper); }
-.rev-car .review blockquote { margin-bottom: 20px; }
-.rev-car .rev-text { margin: 0; font-size: 16.5px; line-height: 1.62; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
-.rev-car .rev-text.open { display: block; overflow: visible; }
+/* reviews section: the overall score, then six cards. The cards follow the review cards people know from Google:
+   round initials, name, date, where the review is from. No stars on a card, the score of each review was not collected. */
+.rev-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 40px; }
+.rev-score { flex: none; display: flex; align-items: center; gap: 18px; padding: 16px 26px 16px 22px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--copper); }
+.rev-score b { font-family: var(--display); font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -.02em; color: var(--ink); }
+.rev-score > div { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.3; color: var(--muted); }
+.rev-score .stars { font-size: 22px; line-height: 1; }
+.rev-grid { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.rev-grid > li { display: flex; min-width: 0; }
+.review.g-card { width: 100%; display: flex; flex-direction: column; padding: 22px 24px 16px; border-radius: 10px; box-shadow: 0 1px 2px rgba(9, 30, 42, .06), 0 14px 30px -24px rgba(9, 30, 42, .45); }
+.review.g-card figcaption { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 0; border: 0; }
+.g-who { min-width: 0; }
+.g-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-who span { display: block; font-size: 13.5px; }
+.g-src { flex: none; align-self: flex-start; margin-left: auto; padding: 3px 9px; border-radius: 20px; background: var(--tint); font-family: var(--display); font-weight: 600; font-size: 12px; color: var(--ink); }
+.g-card .rev-avatar { width: 46px; height: 46px; color: #fff; font-size: 16px; }
+.g-card .av-0 { background: var(--blue); }
+.g-card .av-1 { background: #a55f33; }
+.g-card .av-2 { background: var(--ink); }
+.g-card .av-3 { background: #5b7480; }
+.g-card blockquote { margin: 0 0 16px; }
+.g-card .rev-text { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.g-card .rev-text.open { display: block; overflow: visible; }
+.g-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.g-hired { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--ink); }
+.g-hired::before { content: "\2713"; flex: none; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px; line-height: 1; }
+.rev-readall { display: flex; justify-content: center; margin: 36px 0 0; }
 .rev-more { margin: 4px 0 0; padding: 8px 0; border: 0; background: none; font: inherit; font-family: var(--display); font-weight: 600; font-size: 14.5px; color: var(--blue); cursor: pointer; }
 .rev-more:hover { text-decoration: underline; }
-.rev-car .review figcaption { margin-top: auto; }
-.rev-car .review figcaption span { display: block; }
 
 /* Why RK PrimePlumb: short head with the score, four cards in a row. Site colors only. */
 .why { background: var(--tint); }
@@ -1151,6 +1167,7 @@ html { scroll-behavior: smooth; }
   .signs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .signs { gap: 0 36px; }
   .car-track { grid-auto-columns: calc((100% - 22px) / 2); }
+  .rev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .svc-faq .wrap { grid-template-columns: 1fr; gap: 36px; }
   .article { grid-template-columns: 1fr; gap: 40px; }
   .article-aside .highlights { position: static; }
@@ -1285,11 +1302,15 @@ html { scroll-behavior: smooth; }
   .signs li { padding: 18px 0; gap: 14px; }
   .car-track { grid-auto-columns: 78%; gap: 16px; }
   .car { margin-top: 48px; }
-  .rev-car { margin-top: 0; }
-  .rev-car .car-track { grid-auto-columns: 86%; margin-top: 28px; }
   .cust-car .car-track { grid-auto-columns: 62%; }
-  .rev-car .review { padding: 24px 22px 20px; }
-  .rev-car .car-nav { display: none; }
+  .rev-head { flex-direction: column; align-items: stretch; }
+  .rev-score { padding: 14px 18px; }
+  .rev-score b { font-size: 42px; }
+  .rev-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; gap: 16px; margin-top: 28px; padding-bottom: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .rev-grid::-webkit-scrollbar { display: none; }
+  .rev-grid > li { scroll-snap-align: start; }
+  .review.g-card { padding: 20px 20px 14px; }
+  .rev-readall .btn { width: 100%; }
   .urgent { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px; }
   .urgent .btn { margin-left: 0; width: 100%; }
   .form { grid-template-columns: 1fr; padding: 20px; }
