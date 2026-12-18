@@ -1,0 +1,20 @@
+{
+  "_note": "Source photos (paths from the project root) and the name each gets on the site. Names describe the job and, once Roman confirms it, the town. Run: npm run photos",
+  "photos": [
+    {
+      "src": "assets/thumbtack/photos/from-pro/tt-156-531533946674978825.jpg",
+      "out": "concrete-utility-sink-stone-wall.jpg",
+      "maxSide": 1600
+    },
+    {
+      "src": "assets/thumbtack/photos/from-pro/tt-160-531533940314808321.jpg",
+      "out": "chrome-p-trap-under-sink.jpg",
+      "maxSide": 600
+    },
+    {
+      "src": "assets/thumbtack/photos/from-pro/tt-159-531533941864718339.jpg",
+      "out": "toilet-stone-floor-bathroom.jpg",
+      "maxSide": 1200
+    }
+  ]
+}

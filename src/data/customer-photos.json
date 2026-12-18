@@ -1,0 +1,23 @@
+{
+  "_note": "Photos customers posted on our Thumbtack profile (assets/thumbtack/photos/from-customers). Seva: OK to show, 2026-12-09. Picked for clear finished work; left out blurry shots, rooms without work in them and yellow-handle valves (could read as gas work). Alt text says only what is in the photo.",
+  "photos": [
+    { "file": "tt-060-560380509650345989.jpg", "out": "customer-matte-black-bathroom-faucet.jpg", "alt": "Matte black three-hole bathroom faucet on a white vanity" },
+    { "file": "tt-055-554344979240361988.jpg", "out": "customer-pull-down-kitchen-faucet.jpg", "alt": "Brushed nickel pull-down kitchen faucet on a granite counter" },
+    { "file": "tt-044-540152487371571229.jpg", "out": "customer-pvc-drain-and-trap.jpg", "alt": "New white PVC drain line and trap running down to the floor" },
+    { "file": "tt-076-594832673199333378.jpg", "out": "customer-pvc-drain-under-floor.jpg", "alt": "New white PVC drain fittings under an opened-up floor" },
+    { "file": "tt-061-562104750465908746.jpg", "out": "customer-shower-handles-hand-shower.jpg", "alt": "Chrome shower handles and a hand shower hose on pink tile" },
+    { "file": "tt-070-578951974802096139.jpg", "out": "customer-cast-iron-to-pvc-coupling.jpg", "alt": "Old cast iron pipe joined to new PVC with a steel band coupling" },
+    { "file": "tt-046-541552830761197592.jpg", "out": "customer-plumber-at-work-bathroom.jpg", "alt": "Our plumber on a step ladder in a bathroom with the wall opened up" },
+    { "file": "tt-056-560380509688512527.jpg", "out": "customer-black-spring-kitchen-faucet.jpg", "alt": "Black spring pull-down kitchen faucet over a stainless sink" },
+    { "file": "tt-075-594832673281384453.jpg", "out": "customer-old-cast-iron-drain-removed.jpg", "alt": "A rusted section of old cast iron drain pipe after it was cut out" },
+    { "file": "tt-053-554344946492309511.jpg", "out": "customer-outdoor-faucet-siding.jpg", "alt": "Outdoor faucet with a blue handle on vinyl siding" },
+    { "file": "tt-069-578951974843768834.jpg", "out": "customer-pvc-drain-stack-laundry.jpg", "alt": "New white PVC drain stack in a laundry room" },
+    { "file": "tt-066-572472549550702596.jpg", "out": "customer-bathroom-sink-faucet.jpg", "alt": "Brushed nickel single-handle faucet and drain on a bathroom sink" },
+    { "file": "tt-058-560380509738065932.jpg", "out": "customer-copper-supply-utility-sink.jpg", "alt": "New copper supply lines and valves feeding a utility sink faucet" },
+    { "file": "tt-072-594832673132953604.jpg", "out": "customer-rubber-coupling-old-drain.jpg", "alt": "Rubber coupling joining new PVC to an old drain under the floor" },
+    { "file": "tt-047-542140051703832583.jpg", "out": "customer-pvc-repair-section.jpg", "alt": "PVC pipe section joined with black rubber couplings along a basement wall" },
+    { "file": "tt-074-594832673177534475.jpg", "out": "customer-wall-opening-pvc-drain.jpg", "alt": "Wall opening with a new white PVC drain pipe inside" },
+    { "file": "tt-052-552345474407317507.jpg", "out": "customer-hose-faucet-concrete-wall.jpg", "alt": "Brass hose faucet with a blue handle on a concrete wall" },
+    { "file": "tt-078-594832673220485127.jpg", "out": "customer-toilet-tile-floor.jpg", "alt": "Toilet set on a dark tile floor" }
+  ]
+}

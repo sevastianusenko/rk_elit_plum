@@ -1,0 +1,449 @@
+import { ThumbtackLink } from "@/components/ThumbtackLink";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { business, smsHref, telHref } from "@/lib/business";
+import { serviceGroups, serviceHref } from "@/lib/services";
+import { AreaMap } from "@/components/AreaMap";
+import { LeadForm } from "@/components/LeadForm";
+import { ProjectCard } from "@/components/ProjectCard";
+import { WhyUs } from "@/components/WhyUs";
+import { areaHref } from "@/lib/areas";
+import { regionPages } from "@/lib/cities";
+import { HeroLines } from "@/components/HeroLines";
+import { ServiceIcon } from "@/components/ServiceIcons";
+import {
+  getProject,
+  photoSrc,
+  place,
+  projectHref,
+  projects,
+  serviceLabel,
+} from "@/lib/projects";
+import mapData from "@/data/area-map.json";
+import { articleCover } from "@/lib/blog-photos";
+import { ReviewRow } from "@/components/ReviewRow";
+import { getServicePage } from "@/lib/service-pages";
+import {
+  articleHref,
+  getArticle,
+  readingMinutes,
+  type Article,
+} from "@/lib/blog";
+
+// Home page draft (stage 1). Copy marked UNCONFIRMED waits on Roman (plan/QUESTIONS-ROMAN.md) and is removed if he says no.
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+// Hero: one large "after" photo and one small one, each linking to its project page. The kitchen sink is the everyday
+// repair, the cast iron stack the big one, the same range the services heading names.
+const heroPhotos = [
+  {
+    slug: "kitchen-sink-trap-replacement-west-philadelphia-pa",
+    photo: "kitchen-sink-trap-replacement-west-philadelphia-pa-3.jpg",
+    label: "Kitchen sink",
+    alt: "Stainless pull-down kitchen faucet running water into a stainless sink, subway tile backsplash behind.",
+  },
+  {
+    slug: "cast-iron-stack-replacement-ardmore-pa",
+    photo: "cast-iron-stack-replacement-ardmore-pa-6.jpg",
+    label: "Cast iron stack",
+    alt: "PVC wye and branch joined to old cast iron by a rubber coupling, stone wall behind.",
+  },
+].map((c) => {
+  const project = getProject(c.slug);
+  if (!project) throw new Error(`home: no project ${c.slug}`);
+  return { ...c, project };
+});
+
+// One article each for the top three priority services: leaks, drains, toilets.
+const homeArticles = [
+  "pinhole-leaks-copper-pipe",
+  "shower-drain-standing-water",
+  "how-to-stop-a-running-toilet",
+]
+  .map(getArticle)
+  .filter((a): a is Article => Boolean(a));
+
+// Same numbers as the service-areas page: every town with a dot on the map, every job behind those dots.
+const mapTowns = mapData.towns as { jobs: number }[];
+const townCount = mapTowns.length;
+const mapJobs = mapTowns.reduce((n, t) => n + t.jobs, 0);
+
+export default function Home() {
+  const tt = business.thumbtack;
+  const recent = projects.slice(0, 6);
+  // Only jobs with a page of their own: the smaller ones (photos and a caption) are not behind these cards.
+  const jobCount = projects.length;
+
+  return (
+    <>
+      <section className="hero">
+        <HeroLines />
+        <div className="wrap">
+          <div>
+            <p className="eyebrow">
+              Owner-operated, based in {business.address.city},{" "}
+              {business.address.region}
+            </p>
+            <h1>
+              Plumber in Bucks County, Philadelphia &amp; New Jersey.{" "}
+              <em>Text a photo, we&apos;ll tell you what it is.</em>
+            </h1>
+            {/* UNCONFIRMED: "usually the same day or the next" (question 4). */}
+            <p className="lede">
+              We answer our own phone, look at your photo, and tell you what it
+              is before we drive out. Leaks, clogs, toilets, faucets and pipe
+              repairs, usually the same day or the next.
+            </p>
+            <div className="cta" id="hero-cta">
+              <a className="btn btn-primary" href={smsHref}>
+                Text a photo to {business.phone.display}
+              </a>
+              <a className="btn btn-ghost" href={telHref}>
+                Call us
+              </a>
+            </div>
+            <p className="proof">
+              <span className="stars" aria-hidden="true">
+                ★★★★★
+              </span>
+              <span>
+                <b>
+                  {tt.rating} from {tt.reviewCount} reviews
+                </b>{" "}
+                on <ThumbtackLink />
+              </span>
+            </p>
+          </div>
+
+          <div className="hv">
+            {heroPhotos.map((c, i) => (
+              <Link
+                className={`collage-item ${i === 0 ? "hv-main" : "hv-side"}`}
+                href={projectHref(c.project.slug)}
+                key={c.slug}
+              >
+                <Image
+                  src={photoSrc(c.photo)}
+                  alt={c.alt}
+                  fill
+                  sizes={
+                    i === 0
+                      ? "(max-width: 760px) 80vw, 420px"
+                      : "(max-width: 760px) 40vw, 200px"
+                  }
+                  loading="eager"
+                  {...(i === 0 ? { fetchPriority: "high" as const } : {})}
+                />
+                <span className="collage-tag">
+                  {c.label}
+                  <small>{place(c.project)}</small>
+                </span>
+              </Link>
+            ))}
+            {/* UNCONFIRMED: example exchange, not a real one (question 8). Labeled "Example" on screen. */}
+            <div
+              className="thread"
+              role="figure"
+              aria-label={`Example of a text exchange with ${business.brand}`}
+            >
+              <div className="thread-head">
+                <span>Example: text to {business.phone.display}</span>
+              </div>
+              <div className="msg me">
+                <Image
+                  className="msg-img"
+                  src="/img/chrome-p-trap-under-sink.jpg"
+                  alt="Photo of the pipes under a kitchen sink"
+                  width={450}
+                  height={600}
+                  sizes="112px"
+                />
+                <p className="bubble">
+                  Water under the kitchen sink this morning. Do I need someone
+                  today?
+                </p>
+              </div>
+              <div className="msg him">
+                <p className="bubble">
+                  That&apos;s the slip nut on the trap. Not an emergency. Put a
+                  bowl under it and we&apos;ll set a time.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="trust">
+        <div className="wrap">
+          <ul>
+            <li>
+              <b>Hired {tt.hiredCount} times</b>through Thumbtack alone
+            </li>
+            <li>
+              <b>{tt.award}</b>Thumbtack award
+            </li>
+            <li>
+              <b>No subcontractors</b>we do the work ourselves
+            </li>
+            <li>
+              <b>1-year warranty</b>on labor
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <section className="section" aria-labelledby="services-title">
+        <div className="wrap">
+          <div className="sec-split">
+            <div>
+              <p className="eyebrow">What we fix</p>
+              <h2 id="services-title">
+                From a dripping faucet to a cracked cast iron stack
+              </h2>
+            </div>
+            <div>
+              {/* UNCONFIRMED: "price before I start" (question 3). */}
+              <p className="intro">
+                Most calls are small repairs done in one visit. The bigger ones,
+                like replacing old galvanized or cast iron pipe, we plan with
+                you and price before we start.
+              </p>
+              <p className="more-links">
+                <Link href="/services">See every service with photos</Link>
+              </p>
+            </div>
+          </div>
+          <div className="grid">
+            {serviceGroups.map((group) => (
+              <article className="card" key={group.title}>
+                <div className="card-head">
+                  <ServiceIcon name={group.icon} />
+                  <h3>{group.title}</h3>
+                </div>
+                <ul>
+                  {group.links
+                    .filter((link) => getServicePage(link.slug))
+                    .map((link) => (
+                      <li key={link.slug}>
+                        <Link href={serviceHref(link.slug)}>{link.label}</Link>
+                      </li>
+                    ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <div className="urgent">
+            <div>
+              <b>Water on the floor right now?</b>
+              <p>
+                Close the main valve, then call or text. We&apos;ll tell you how
+                soon we can be there.
+              </p>
+            </div>
+            <a className="btn btn-primary" href={telHref}>
+              Call {business.phone.display}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section home-how" aria-labelledby="how-title">
+        <div className="wrap">
+          <p className="eyebrow">How it works</p>
+          <h2 id="how-title">From your first text to the finished job</h2>
+          <ol className="steps">
+            <li>
+              <h3>Text us a photo</h3>
+              <p>
+                Send a photo of the leak, the drain or the part. We tell you
+                what it looks like before anyone drives out.
+              </p>
+            </li>
+            <li>
+              <h3>We find where it starts</h3>
+              <p>
+                On site we trace the problem to its source before we cut or
+                replace anything, and we explain what we found.
+              </p>
+            </li>
+            <li>
+              <h3>We fix it and show you</h3>
+              <p>
+                We take photos as we go. Each{" "}
+                <Link href="/projects">project page</Link> shows what was wrong
+                and the before and after.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="jobs-title">
+        <div className="wrap">
+          <div className="sec-split">
+            <div>
+              <p className="eyebrow">Recent jobs</p>
+              <h2 id="jobs-title">
+                Plumbing jobs we&apos;ve done, with before and after photos
+              </h2>
+            </div>
+            <div>
+              <p className="intro">
+                Each job has its own page: what was wrong, what we found and
+                what we did. These are the latest of {jobCount}.
+              </p>
+              <p className="more-links">
+                <Link href="/projects">
+                  See all {jobCount} jobs with photos
+                </Link>
+              </p>
+            </div>
+          </div>
+          <div className="pgrid">
+            {recent.map((p) => (
+              <ProjectCard key={p.slug} project={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <WhyUs />
+
+      <ReviewRow picks={[]} />
+
+      <section className="section home-reading" aria-labelledby="reading-title">
+        <div className="wrap">
+          <div className="sec-split">
+            <div>
+              <p className="eyebrow">Before you call</p>
+              <h2 id="reading-title">
+                Plumbing questions, answered from our jobs
+              </h2>
+            </div>
+            <div>
+              <p className="intro">
+                What&apos;s likely going on, what you can safely check yourself,
+                and when it&apos;s time to call.
+              </p>
+              <p className="more-links">
+                <Link href="/blog">All articles</Link>
+              </p>
+            </div>
+          </div>
+          <ul className="blog-cards">
+            {homeArticles.map((a) => {
+              const ph = articleCover(a.slug)?.photo;
+              return (
+                <li key={a.slug}>
+                  <Link href={articleHref(a.slug)} className="blog-card">
+                    <span className="blog-card-img">
+                      {ph && (
+                        <Image
+                          src={photoSrc(ph.out)}
+                          alt={ph.alt}
+                          fill
+                          sizes="(max-width: 760px) 100vw, (max-width: 1080px) 50vw, 380px"
+                        />
+                      )}
+                      <span className="blog-tag">
+                        {serviceLabel(a.service)}
+                      </span>
+                    </span>
+                    <span className="blog-card-body">
+                      <b>{a.title}</b>
+                      <span className="blog-excerpt">{a.excerpt}</span>
+                      <span className="blog-go">
+                        {readingMinutes(a)} min read{" "}
+                        <span aria-hidden="true">→</span>
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section svc-where" aria-labelledby="where-title">
+        <div className="wrap">
+          <div className="where-grid">
+            <div>
+              <h2 id="where-title">
+                Plumber in Bucks County, Philadelphia and New Jersey
+              </h2>
+              <p className="intro">
+                We&apos;re based in {business.address.city},{" "}
+                {business.address.region}, in Lower Bucks County. From there we
+                take jobs across Bucks and Montgomery counties, in Philadelphia,
+                along the Main Line, in Delaware County and over the river in
+                New Jersey.
+              </p>
+              <p className="intro intro-2">
+                Each dot on the map is a town where we&apos;ve done a job. Pick
+                your area to see the work from there.
+              </p>
+              <ul className="areas-stats">
+                <li>
+                  <b>{regionPages.length}</b>
+                  <span>areas</span>
+                </li>
+                <li>
+                  <b>{townCount}</b>
+                  <span>towns on the map</span>
+                </li>
+                <li>
+                  <b>{mapJobs}</b>
+                  <span>jobs with photos</span>
+                </li>
+              </ul>
+              <ul className="town-list">
+                {regionPages.map((r) => (
+                  <li key={r.slug}>
+                    <Link href={areaHref(r.slug)}>
+                      {r.name}
+                      <svg
+                        className="go"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="areas-map-card">
+              <AreaMap />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="section lead"
+        id="request"
+        aria-labelledby="request-title"
+      >
+        <div className="wrap">
+          <div className="lead-aside">
+            <p className="eyebrow">Rather use a form?</p>
+            <h2 id="request-title">Tell us what&apos;s going on</h2>
+            <p>
+              Same as a text: a few words about the problem and a photo or two.
+              We&apos;ll reply with what we see and when we can come.
+            </p>
+            <p className="alt">
+              Faster: text <a href={smsHref}>{business.phone.display}</a>
+            </p>
+          </div>
+          <LeadForm />
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,56 @@
+// Single source for name, phone, place and profiles. Components never type these by hand.
+// Empty fields are not confirmed by Roman yet (see plan/QUESTIONS-ROMAN.md) and are not rendered.
+
+export const business = {
+  name: "RK PrimePlumb LLC",
+  // The one name on the site, Google, directories and texts (Seva, 2026-12-09). The logo artwork still reads
+  // "Prime Plumb"; the legal name above is used only where the company itself is named (footer, privacy, terms).
+  brand: "RK PrimePlumb",
+  owner: "Roman Kondratiuk",
+  ownerFirstName: "Roman",
+  phone: {
+    display: "(267) 746-4653",
+    e164: "+12677464653",
+  },
+  email: "rkprimeplumb00@gmail.com",
+  address: {
+    // Street is not shown until Roman says it can be (question 2).
+    street: "",
+    city: "Southampton",
+    region: "PA",
+    postalCode: "18966",
+    country: "US",
+  },
+  serviceArea: "Bucks County, Philadelphia & New Jersey",
+  // Hours from Roman via Seva, 2026-12-09. Which days is not known yet (question 1), so no days are shown and the
+  // schema has no openingHoursSpecification until they are.
+  hours: {
+    label: "8 am to 6 pm",
+    opens: "08:00",
+    closes: "18:00",
+  },
+  // Pennsylvania home improvement contractor registration (HICPA, 73 P.S. 517.1). From the Attorney General's
+  // confirmation, sent by Seva 2026-12-09. HICPA wants the number in ads, so it is in the footer on every page.
+  // It is a registration, not a license: the word "licensed" is still not used anywhere.
+  registration: {
+    number: "PA242016",
+    state: "Pennsylvania",
+    issuer: "Pennsylvania Office of Attorney General",
+    expires: "2028-12-08",
+    // Public search where anyone can look the number up.
+    lookupUrl: "https://hicsearch.attorneygeneral.gov",
+  },
+  thumbtack: {
+    rating: 4.9,
+    reviewCount: 177,
+    hiredCount: 292,
+    award: "Top Pro 2025",
+    // Public profile; the rating and reviews on the site come from here. Also listed in sameAs.
+    url: "https://www.thumbtack.com/pa/southampton/repiping-specialists/primeplumb/service/531261022339538953",
+  },
+  warranty: "1-year warranty on labor",
+  profiles: [] as string[],
+} as const;
+
+export const telHref = `tel:${business.phone.e164}`;
+export const smsHref = `sms:${business.phone.e164}`;
