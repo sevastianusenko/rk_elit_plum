@@ -61,8 +61,17 @@ export function SiteHeader() {
       <a className="skip" href="#main">Skip to content</a>
       <div className="topbar">
         <div className="wrap">
-          <span>Owner-operated, based in {business.address.city}, {business.address.region}</span>
-          <span className="right">Text a photo before you book a visit</span>
+          {/* Filled out (Seva, 2026-12-17): the bar had 2 short lines and looked empty. Everything here is a fact
+              already shown elsewhere on the site. Narrow screens drop items from the middle (globals.css). */}
+          <span className="tb-item">Owner-operated, based in {business.address.city}, {business.address.region}</span>
+          <Link className="tb-rating" href="/reviews">
+            <span className="tb-stars" aria-hidden="true">★★★★★</span>
+            <b>{business.thumbtack.rating}</b> from {business.thumbtack.reviewCount} reviews on Thumbtack
+          </Link>
+          <div className="tb-right">
+            <span className="tb-item tb-hours">Hours: {business.hours.label}</span>
+            <a className="tb-cta" href={smsHref}>Text a photo before you book a visit</a>
+          </div>
         </div>
       </div>
       <header className="header">

@@ -36,10 +36,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* top bar */
 .topbar { background: var(--topbar); color: #d7e2e8; font-size: 13.5px; }
-.topbar .wrap { display: flex; gap: 34px; height: 38px; align-items: center; }
-.topbar span::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--blue-bright); margin-right: 10px; vertical-align: middle; }
-.topbar .right { margin-left: auto; }
-.topbar .right::before { display: none; }
+.topbar .wrap { display: flex; gap: 28px; height: 38px; align-items: center; white-space: nowrap; }
+.topbar .tb-item::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--blue-bright); margin-right: 10px; vertical-align: middle; }
+.tb-rating { display: inline-flex; align-items: center; gap: 6px; }
+.tb-rating b { color: #fff; }
+.tb-rating:hover { color: #fff; }
+/* A lighter copper than --copper: the stars sit on the dark bar. */
+.tb-stars { color: #e0a070; letter-spacing: 2px; font-size: 13px; margin-right: 2px; }
+.tb-right { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+.tb-cta { color: #fff; font-weight: 600; }
+.tb-cta::after { content: "\2192"; margin-left: 8px; color: var(--blue-bright); }
+.tb-cta:hover { color: var(--blue-bright); }
+/* The bar never wraps: as the screen narrows, items leave from the middle. Phones keep the first one only. */
+@media (max-width: 1140px) { .topbar .tb-hours { display: none; } }
+@media (max-width: 980px) { .topbar .tb-rating { display: none; } }
 
 /* header */
 .header { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
@@ -1247,7 +1257,7 @@ html { scroll-behavior: smooth; }
   .why-cards h3 { margin-top: 2px; font-size: 18.5px; }
   .why-cards p { margin-top: 6px; }
   .wrap { padding: 0 18px; }
-  .topbar span:nth-child(n+2) { display: none; }
+  .topbar .wrap > :nth-child(n+2) { display: none; }
   .header .wrap { height: 64px; }
   .logo img { height: 46px; }
   .phone small, .header .btn { display: none; }
