@@ -14,6 +14,7 @@ import { HeroLines } from "@/components/HeroLines";
 import { ServiceIcon } from "@/components/ServiceIcons";
 import {
   getProject,
+  photoSize,
   photoSrc,
   place,
   projectHref,
@@ -56,6 +57,20 @@ const heroPhotos = [
   return { ...c, project };
 });
 
+// "How it works" (Seva, 2026-12-17): the three steps are shown on one real job, a clogged laundry tub in West
+// Philadelphia (K25). Its three photos are the tub full of water, the sludge that came out, and the new trap.
+// The labels say what each photo shows, not who took it.
+const howJob = (() => {
+  const p = projects.find((x) => x.id === "K25");
+  if (!p) throw new Error("home: no project K25 for the how-it-works photos");
+  return p;
+})();
+const howShots = ["Before", "What we found", "After"].map((label, i) => {
+  const ph = howJob.photos.find((x) => x.out.endsWith(`-${i + 1}.jpg`));
+  if (!ph) throw new Error(`home: how-it-works photo K25-${i + 1} missing`);
+  return { ...ph, ...photoSize(ph.out), label };
+});
+
 // One article each for the top three priority services: leaks, drains, toilets.
 const homeArticles = [
   "pinhole-leaks-copper-pipe",
@@ -69,6 +84,21 @@ const homeArticles = [
 const mapTowns = mapData.towns as { jobs: number }[];
 const townCount = mapTowns.length;
 const mapJobs = mapTowns.reduce((n, t) => n + t.jobs, 0);
+
+function StepPhoto({ shot }: { shot: (typeof howShots)[number] }) {
+  return (
+    <div className="step-photo">
+      <Image
+        src={photoSrc(shot.out)}
+        alt={shot.alt}
+        width={shot.width}
+        height={shot.height}
+        sizes="(max-width: 760px) 92vw, 360px"
+      />
+      <span className="collage-tag">{shot.label}</span>
+    </div>
+  );
+}
 
 export default function Home() {
   const tt = business.thumbtack;
@@ -180,7 +210,8 @@ export default function Home() {
         <div className="wrap">
           <ul>
             <li>
-              <b>Hired {tt.hiredCount} times</b>through Thumbtack alone
+              {/* Seva, 2026-12-17: "100% satisfied customers" in place of "Hired 292 times". */}
+              <b>100% satisfied customers</b>hired {tt.hiredCount} times on Thumbtack
             </li>
             <li>
               <b>{tt.award}</b>Thumbtack award
@@ -252,10 +283,24 @@ export default function Home() {
 
       <section className="section home-how" aria-labelledby="how-title">
         <div className="wrap">
-          <p className="eyebrow">How it works</p>
-          <h2 id="how-title">From your first text to the finished job</h2>
+          <div className="sec-split">
+            <div>
+              <p className="eyebrow">How it works</p>
+              <h2 id="how-title">From your first text to the finished job</h2>
+            </div>
+            <div>
+              <p className="intro">
+                Here are the three steps on one real job: a laundry tub in{" "}
+                {place(howJob)} that had stopped draining.
+              </p>
+              <p className="more-links">
+                <Link href={projectHref(howJob.slug)}>See this job</Link>
+              </p>
+            </div>
+          </div>
           <ol className="steps">
             <li>
+              <StepPhoto shot={howShots[0]} />
               <h3>Text us a photo</h3>
               <p>
                 Send a photo of the leak, the drain or the part. We tell you
@@ -263,6 +308,7 @@ export default function Home() {
               </p>
             </li>
             <li>
+              <StepPhoto shot={howShots[1]} />
               <h3>We find where it starts</h3>
               <p>
                 On site we trace the problem to its source before we cut or
@@ -270,6 +316,7 @@ export default function Home() {
               </p>
             </li>
             <li>
+              <StepPhoto shot={howShots[2]} />
               <h3>We fix it and show you</h3>
               <p>
                 We take photos as we go. Each{" "}
@@ -278,6 +325,14 @@ export default function Home() {
               </p>
             </li>
           </ol>
+          <div className="cta how-cta">
+            <a className="btn btn-primary" href={smsHref}>
+              Text a photo to {business.phone.display}
+            </a>
+            <a className="btn btn-ghost" href={telHref}>
+              Call us
+            </a>
+          </div>
         </div>
       </section>
 
@@ -307,6 +362,12 @@ export default function Home() {
               <ProjectCard key={p.slug} project={p} />
             ))}
           </div>
+          {/* Seva, 2026-12-17: a large "see more" button under the cards. */}
+          <p className="more-btn">
+            <Link className="btn btn-primary" href="/projects">
+              See more jobs
+            </Link>
+          </p>
         </div>
       </section>
 

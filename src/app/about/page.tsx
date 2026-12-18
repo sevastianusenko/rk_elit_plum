@@ -92,12 +92,14 @@ const ceilingJob = pageOf("J47");
 const drainJob = pageOf("J9");
 
 // Hero: two finished jobs (Seva, 2026-12-11: no before/after here, just a good-looking hero) and one line from a review.
+// Seva, 2026-12-17: the large photo was the same kitchen sink as the home hero (J28), so it is now the concrete trough
+// sink against the stone wall in Wallingford (K8).
 function heroShot(id: string, n: number) {
   const ph = pageOf(id).photos.find((x) => x.out.endsWith(`-${n}.jpg`));
   if (!ph) throw new Error(`about: hero photo ${id}-${n} missing`);
   return { ...ph, ...photoSize(ph.out) };
 }
-const heroShots = [heroShot("J28", 3), heroShot("J84", 4)];
+const heroShots = [heroShot("K8", 8), heroShot("J84", 4)];
 
 export default function AboutPage() {
   const tt = business.thumbtack;
