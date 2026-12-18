@@ -52,7 +52,11 @@ export const business = {
   // How fast we answer a text or a request. UNCONFIRMED with Roman: "1 hour" is Seva's word (2026-12-17, was "1 day").
   // Shown on the home hero, About and Contact.
   replyWithin: "1 hour",
-  profiles: [] as string[],
+  // Public profiles, listed in sameAs so Google ties them to the site (plan/LISTINGS.md).
+  profiles: [
+    "https://www.facebook.com/profile.php?id=61566815982644",
+    "https://www.yelp.com/biz/rk-primeplumb-philadelphia",
+  ] as string[],
 } as const;
 
 export const telHref = `tel:${business.phone.e164}`;
