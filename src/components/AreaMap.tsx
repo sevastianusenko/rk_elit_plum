@@ -4,22 +4,23 @@ import { MapFigure } from "@/components/MapFigure";
 import data from "@/data/area-map.json";
 import { areaHref } from "@/lib/areas";
 import { business } from "@/lib/business";
-import { cityPages } from "@/lib/cities";
+import { cityCovers, cityPages, getCityPage } from "@/lib/cities";
 
 // Service-area map drawn from src/data/area-map.json (scripts/build-area-map.mjs).
 // White counties are the ones with finished jobs; each dot is a town center, never an address.
 type Town = { town: string; state: string; region: string; jobs: number; x: number; y: number };
 
 const townHref = (t: Town) => {
-  const city = cityPages.find((c) => c.town === t.town && c.state === t.state);
+  const city = cityPages.find((c) => cityCovers(c, t.town, t.state));
   return areaHref(city ? city.slug : t.region);
 };
 
-/** focus: highlight one town (town + state) or every town of one region; the rest of the dots fade back. */
-export function AreaMap({ focus }: { focus?: { region?: string; town?: string; state?: string } } = {}) {
+/** focus: highlight one town page (its slug), or every town of one region; the rest of the dots fade back. */
+export function AreaMap({ focus }: { focus?: { region?: string; city?: string } } = {}) {
   const towns = data.towns as Town[];
+  const page = focus?.city ? getCityPage(focus.city) : undefined;
   const isOn = (t: Town) =>
-    focus?.town ? t.town === focus.town && t.state === focus.state : focus?.region ? t.region === focus.region : false;
+    page ? cityCovers(page, t.town, t.state) : focus?.region ? t.region === focus.region : false;
   const { base } = data;
   // Dots come in one after another, nearest to the base first (MapFigure, globals.css).
   const far = (t: Town) => Math.hypot(t.x - base.x, t.y - base.y);

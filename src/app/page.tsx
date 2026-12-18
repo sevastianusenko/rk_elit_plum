@@ -198,8 +198,8 @@ export default function Home() {
             </h1>
             {/* UNCONFIRMED: "usually the same day or the next" (question 4). */}
             <p className="lede">
-              We answer our own phone, look at your photo, and tell you what it
-              is before we drive out. Leaks, clogs, toilets, faucets and pipe
+              At {business.brand} we answer our own phone, look at your photo,
+              and tell you what it is before we drive out. Leaks, clogs, toilets, faucets and pipe
               repairs, usually the same day or the next.
             </p>
             <div className="cta" id="hero-cta">

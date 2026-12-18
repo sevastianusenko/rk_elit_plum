@@ -54,7 +54,8 @@ export default function BlogPage() {
             <p className="eyebrow">Plumbing questions</p>
             <h1>Plumbing questions, answered by the plumber who fixes them</h1>
             <p className="lede">
-              The questions we hear most, answered the way we&apos;d explain
+              The questions {business.brand} hears most, answered the way
+              we&apos;d explain
               them in your kitchen: what&apos;s likely going on, what you can
               safely check yourself, and when it&apos;s time to call.
             </p>

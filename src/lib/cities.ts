@@ -7,13 +7,15 @@
 // Links inside intros use [label](href). Project links go through pj("J5") so a renamed slug cannot break them.
 //
 // Left out on purpose (see the stage 3 report):
-//   southampton-pa  : the base, but no job with photos there yet.
 //   princeton-nj    : one photo of one job (J4), no project yet.
+// southampton-pa got its page once K73 (2025) came in: it is the base, the page that backs "plumber near me" closest
+// to home. northeast-philadelphia-pa groups the Northeast neighborhoods (towns) next to the base (2026-12-18).
 // The "What {town} does to plumbing" block waits for Roman's answer on typical failures (QUESTIONS-ROMAN.md).
 
 import { regions } from "@/lib/areas";
+import { business } from "@/lib/business";
 import { serviceHref } from "@/lib/services";
-import { projects, projectsForRegion, type Project } from "@/lib/projects";
+import { projects, projectsForRegion, smallJobs, type Project } from "@/lib/projects";
 
 // Only jobs with a page of their own: a link to a gallery-only job (group C) fails the build.
 const slugById = new Map(projects.map((p) => [p.id, p.slug]));
@@ -37,6 +39,8 @@ export type CityPage = {
   slug: string;
   /** Must equal Project.town for the jobs to show up. */
   town: string;
+  /** A page for a part of a city: every Project.town it covers (the neighborhoods). Defaults to [town]. */
+  towns?: string[];
   state: "PA" | "NJ";
   region: string;
   /** Other town pages, closest first. */
@@ -50,8 +54,8 @@ export const regionPages: RegionPage[] = [
     name: "Bucks County, PA",
     short: "Bucks County",
     intro: [
-      "Our base is in Southampton, zip 18966, so Bucks County is the shortest drive we have. Most of our jobs with photos so far were farther south and across the river, so the list below is short.",
-      `The one Bucks job with photos is a [kitchen faucet we replaced in Warrington](${pj("J48")}): the old faucet came off and a chrome pull-down went on in its place.`,
+      `${business.brand} is based in [Southampton](${ar("southampton-pa")}), zip 18966, so Bucks County is the shortest drive we have. Our jobs here run from Southampton and Warrington down to Bensalem and Penndel, and up to Quakertown.`,
+      `In Warrington a worn [kitchen faucet came out and a chrome pull-down went in](${pj("J48")}). In Quakertown we replaced a [tub and shower valve from the back of the wall](${pj("K182")}), and in Penndel we [cleared a clogged toilet with a bidet seat](${pj("K38")}).`,
     ],
   },
   {
@@ -111,6 +115,35 @@ export const regionPages: RegionPage[] = [
 ];
 
 export const cityPages: CityPage[] = [
+  {
+    slug: "southampton-pa",
+    town: "Southampton",
+    state: "PA",
+    region: "bucks-county-pa",
+    nearby: ["northeast-philadelphia-pa"],
+    intro: [
+      `Southampton is home for ${business.brand}. We are based here, in zip 18966, so a plumbing job in Southampton or the towns around it is the shortest drive we have.`,
+      `Our Southampton job with photos was in a bathroom: [three black faucets went in](${pj("K73")}), one on each sink of a double vanity and a widespread faucet on a third sink, all hooked up from under the counter with new supply lines. Close by, we replaced a [kitchen faucet in Warrington](${pj("J48")}) and cleared a [clogged toilet in Penndel](${pj("K38")}).`,
+    ],
+  },
+  {
+    slug: "northeast-philadelphia-pa",
+    town: "Northeast Philadelphia",
+    towns: [
+      "Northeast Philadelphia",
+      "Frankford, Philadelphia",
+      "Mayfair, Philadelphia",
+      "Holmesburg, Philadelphia",
+      "Torresdale, Philadelphia",
+    ],
+    state: "PA",
+    region: "philadelphia-pa",
+    nearby: ["southampton-pa"],
+    intro: [
+      `Northeast Philadelphia is the part of the city closest to our base in Southampton. ${business.brand} has worked in Frankford, Mayfair, Holmesburg and Torresdale.`,
+      `In Frankford an old metal drain bend between the joists had a hole in it, so we [cut it out and joined new PVC to the old pipe](${pj("K75")}). In Mayfair a tub stood full of cloudy water until we [pulled a wad of hair out of the drain](${pj("K123a")}). The smaller visits are further down: old gate valves swapped for [ball valves](${sv("main-water-shut-off-valve-replacement")}), a toilet fill valve and kitchen faucets.`,
+    ],
+  },
   {
     slug: "malvern-pa",
     town: "Malvern",
@@ -217,10 +250,14 @@ export const getCityPage = (slug: string) => cityPages.find((c) => c.slug === sl
 export const areaSlugs = [...regionPages.map((r) => r.slug), ...cityPages.map((c) => c.slug)];
 
 export const cityName = (c: CityPage) => `${c.town}, ${c.state}`;
-export const projectsForCity = (c: CityPage): Project[] => projects.filter((p) => p.town === c.town && p.state === c.state);
+/** Does this town page cover a job (or map dot) in this town? */
+export const cityCovers = (c: CityPage, town: string | null, state: string | null) =>
+  state === c.state && !!town && (c.towns ?? [c.town]).includes(town);
+export const projectsForCity = (c: CityPage): Project[] => projects.filter((p) => cityCovers(c, p.town, p.state));
+export const smallJobsForCity = (c: CityPage): Project[] => smallJobs.filter((p) => cityCovers(c, p.town, p.state));
 export const citiesInRegion = (slug: string) => cityPages.filter((c) => c.region === slug);
 /** Town page for a project's town, if it has one. */
-export const cityForProject = (p: Project) => cityPages.find((c) => c.town === p.town && c.state === p.state);
+export const cityForProject = (p: Project) => cityPages.find((c) => cityCovers(c, p.town, p.state));
 
 /** Services these jobs prove, most jobs first: [slug, count]. */
 export function servicesProven(list: Project[]): [string, number][] {

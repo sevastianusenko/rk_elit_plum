@@ -141,7 +141,7 @@ export default function ProjectsPage() {
             <p className="eyebrow">Projects</p>
             <h1>Recent plumbing jobs, with before and after photos</h1>
             <p className="lede">
-              Every job here is one we did ourselves. The photos are ours, taken
+              Every job here is one {business.brand} did itself. The photos are ours, taken
               before, during and after the work. Jump to the kind of job closest
               to what you have.
             </p>

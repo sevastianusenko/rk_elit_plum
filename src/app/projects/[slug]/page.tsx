@@ -203,6 +203,12 @@ async function ProjectContent({
                   <dd>{p.house}</dd>
                 </div>
               )}
+              <div>
+                <dt>Done by</dt>
+                <dd>
+                  <Link href="/about">{business.brand}</Link>
+                </dd>
+              </div>
             </dl>
             <div className="cta">
               <a className="btn btn-primary" href={smsHref}>

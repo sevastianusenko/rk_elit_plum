@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     default: `Plumber in Bucks County, Philadelphia & NJ | ${business.brand}`,
     template: `%s | ${business.brand}`,
   },
-  description: `We answer our own phone. Text a photo of the leak, clog or broken fixture and we'll tell you what it is. ${business.thumbtack.rating} from ${business.thumbtack.reviewCount} reviews on Thumbtack.`,
+  description: `${business.brand}, plumber in Bucks County, Philadelphia & NJ. Text a photo of the leak or clog and we'll tell you what it is. ${business.thumbtack.rating} from ${business.thumbtack.reviewCount} reviews on Thumbtack.`,
   // Closed to search until SITE_LIVE=true is set at launch (src/lib/site.ts).
   robots: siteLive ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: { type: "website", siteName: business.brand, locale: "en_US" },

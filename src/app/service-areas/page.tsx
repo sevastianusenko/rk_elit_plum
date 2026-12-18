@@ -24,7 +24,7 @@ import mapData from "@/data/area-map.json";
 export const metadata: Metadata = {
   title: "Service areas: Bucks County, Philadelphia & NJ",
   description:
-    "Where we work, from our base in Southampton, PA: Bucks County, Philadelphia, Montgomery County, the Main Line, Delaware County, South Jersey and the Princeton and Trenton area.",
+    "Where RK PrimePlumb works, from our base in Southampton, PA: Bucks County, Philadelphia, Montgomery County, the Main Line, Delaware County, South Jersey and the Princeton and Trenton area.",
   alternates: { canonical: "/service-areas" },
 };
 
@@ -54,7 +54,9 @@ export default function ServiceAreasPage() {
             <p className="eyebrow">Service areas</p>
             <h1>Where we work</h1>
             <p className="lede">
-              We&apos;re based in Southampton, PA, and we&apos;ve taken jobs
+              {business.brand} is based in{" "}
+              <Link href={areaHref("southampton-pa")}>Southampton, PA</Link>,
+              and we&apos;ve taken jobs
               from Bucks County down to Delaware County and across the river in
               New Jersey. Every dot on the map is a town where we&apos;ve done
               work.

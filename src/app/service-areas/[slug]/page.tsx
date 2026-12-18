@@ -13,6 +13,7 @@ import { business, smsHref, telHref } from "@/lib/business";
 import { areaHref } from "@/lib/areas";
 import {
   areaSlugs,
+  cityCovers,
   cityName,
   citiesInRegion,
   getCityPage,
@@ -20,6 +21,7 @@ import {
   projectsForCity,
   regionPages,
   servicesProven,
+  smallJobsForCity,
   townsInRegion,
   type CityPage,
   type RegionPage,
@@ -53,7 +55,7 @@ export async function generateMetadata({
     .map(([s]) => serviceLabel(s).toLowerCase());
   return {
     title: `Plumber in ${name}`,
-    description: `${jobs.length} plumbing ${jobs.length === 1 ? "job" : "jobs"} in ${name} with before and after photos, including ${services.join(", ")}.`,
+    description: `${business.brand}, plumber in ${name}: ${jobs.length} ${jobs.length === 1 ? "job" : "jobs"} here with before and after photos, including ${services.join(", ")}.`,
     alternates: { canonical: areaHref(slug) },
   };
 }
@@ -91,8 +93,8 @@ function Contact({ where }: { where: string }) {
       <div>
         <b>Plumbing problem in {where}?</b>
         <p>
-          Text a photo of the problem and your town. Or call. We answer our own
-          phone.
+          Text {business.brand} a photo of the problem and your town, or call.
+          We answer our own phone.
         </p>
       </div>
       <div className="urgent-btns">
@@ -125,8 +127,8 @@ function AreaServices({
         </div>
         <div>
           <p className="intro">
-            The same work we take everywhere we go. Where a job with photos was
-            done in {where}, the count is next to it.
+            The same work {business.brand} takes everywhere we go. Where a job
+            with photos was done in {where}, the count is next to it.
           </p>
         </div>
       </div>
@@ -439,9 +441,10 @@ function CityView({ city }: { city: CityPage }) {
   const fill = (3 - (jobs.length % 3)) % 3;
   const near = projectsNear(
     here,
-    (p) => p.town === city.town && p.state === city.state,
+    (p) => cityCovers(city, p.town, p.state),
     fill,
   );
+  const small = smallJobsForCity(city);
 
   return (
     <>
@@ -465,7 +468,7 @@ function CityView({ city }: { city: CityPage }) {
             <HeroButtons />
           </div>
           <div className="areas-map-card">
-            <AreaMap focus={{ town: city.town, state: city.state }} />
+            <AreaMap focus={{ city: city.slug }} />
           </div>
         </div>
       </section>
@@ -486,6 +489,11 @@ function CityView({ city }: { city: CityPage }) {
               <ProjectCard key={p.slug} project={p} />
             ))}
           </div>
+          <SmallJobs
+            jobs={small}
+            here={areaHref(city.slug)}
+            intro={`Quick fixes in ${city.town}. They don't get a page of their own, but the photos show the work.`}
+          />
         </div>
       </section>
 
