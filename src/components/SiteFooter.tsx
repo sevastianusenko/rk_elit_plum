@@ -74,6 +74,8 @@ export async function SiteFooter() {
           <span>© {year} {business.name}</span>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
+          {/* Seva, 2026-12-19: credit the studio that made the site. Plain text until there is a studio URL to link. */}
+          <span>Website by Seva Web Studio</span>
         </div>
       </div>
     </footer>
