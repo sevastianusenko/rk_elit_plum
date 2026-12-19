@@ -56,6 +56,7 @@ export const business = {
   profiles: [
     "https://www.facebook.com/profile.php?id=61566815982644",
     "https://www.yelp.com/biz/rk-primeplumb-philadelphia",
+    "https://nextdoor.com/page/rk-primeplumb-churchville-pa/",
   ] as string[],
 } as const;
 
