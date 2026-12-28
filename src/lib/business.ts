@@ -54,6 +54,8 @@ export const business = {
   replyWithin: "1 hour",
   // Public profiles, listed in sameAs so Google ties them to the site (plan/LISTINGS.md).
   profiles: [
+    // Google Business Profile, public Maps link by CID.
+    "https://www.google.com/maps?cid=13811403804871964027",
     "https://www.facebook.com/profile.php?id=61566815982644",
     "https://www.yelp.com/biz/rk-primeplumb-philadelphia",
     "https://nextdoor.com/page/rk-primeplumb-churchville-pa/",
