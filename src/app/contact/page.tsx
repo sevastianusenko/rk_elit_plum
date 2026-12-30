@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { AreaMap } from "@/components/AreaMap";
 import { LeadForm } from "@/components/LeadForm";
+import { LineIcon } from "@/components/LineIcon";
 import { ThumbtackLink } from "@/components/ThumbtackLink";
 import { areaHref } from "@/lib/areas";
 import { business, smsHref, telHref } from "@/lib/business";
@@ -19,59 +19,6 @@ export const metadata: Metadata = {
   description: `Call or text ${business.phone.display}, or send the form with a photo of the problem. ${business.brand} is based in ${business.address.city}, ${business.address.region}, and works across Bucks County, Philadelphia and New Jersey.`,
   alternates: { canonical: "/contact" },
 };
-
-// Line icons on a 24px grid, stroke follows currentColor (same drawing rules as WhyIcons).
-const icon: Record<string, ReactNode> = {
-  text: (
-    <>
-      <path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3z" />
-      <path d="M8 12l2.5-3 2 2 1.5-1.5L16 12" />
-    </>
-  ),
-  call: (
-    <path d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 5.2 5.2l1.4-2.1 4.2 1.6V17a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 5.5a2 2 0 0 1 2-2z" />
-  ),
-  mail: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
-    </>
-  ),
-  pin: (
-    <>
-      <path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z" />
-      <circle cx="12" cy="10" r="2.3" />
-    </>
-  ),
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 7.5V12l3 2" />
-    </>
-  ),
-  badge: (
-    <>
-      <path d="M12 3l7 3v5c0 4.4-3 8.2-7 10-4-1.8-7-5.6-7-10V6l7-3z" />
-      <path d="m8.8 12 2.2 2.2 4.2-4.4" />
-    </>
-  ),
-};
-
-function Icon({ name }: { name: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {icon[name]}
-    </svg>
-  );
-}
 
 const sendList = [
   {
@@ -126,7 +73,7 @@ export default function ContactPage() {
       href: `mailto:${business.email}`,
       value: business.email,
     },
-  ];
+  ] as const;
 
   return (
     <>
@@ -148,7 +95,7 @@ export default function ContactPage() {
                 <li key={w.key}>
                   <a className={`cway is-${w.key}`} href={w.href}>
                     <span className="cway-icon">
-                      <Icon name={w.key} />
+                      <LineIcon name={w.key} />
                     </span>
                     <span className="cway-text">
                       <b>{w.label}</b>
@@ -252,14 +199,14 @@ export default function ContactPage() {
           </ol>
           <ul className="tips-strip">
             <li>
-              <Icon name="clock" />
+              <LineIcon name="clock" />
               <span>
                 <b>{business.hours.label}</b>
                 We answer within {business.replyWithin}
               </span>
             </li>
             <li>
-              <Icon name="text" />
+              <LineIcon name="text" />
               <span>
                 <b>Text or call</b>
                 <a href={smsHref}>{business.phone.display}</a>
@@ -292,7 +239,7 @@ export default function ContactPage() {
               <address className="nap-card">
                 <b className="nap-name">{business.name}</b>
                 <span className="nap-row">
-                  <Icon name="pin" />
+                  <LineIcon name="pin" />
                   <span>
                     {a.street && (
                       <>
@@ -304,19 +251,19 @@ export default function ContactPage() {
                   </span>
                 </span>
                 <span className="nap-row">
-                  <Icon name="clock" />
+                  <LineIcon name="clock" />
                   <span>Hours: {business.hours.label}</span>
                 </span>
                 <span className="nap-row">
-                  <Icon name="call" />
+                  <LineIcon name="call" />
                   <a href={telHref}>{business.phone.display}</a>
                 </span>
                 <span className="nap-row">
-                  <Icon name="mail" />
+                  <LineIcon name="mail" />
                   <a href={`mailto:${business.email}`}>{business.email}</a>
                 </span>
                 <span className="nap-row">
-                  <Icon name="badge" />
+                  <LineIcon name="badge" />
                   <span>
                     PA home improvement contractor registration{" "}
                     {business.registration.number}

@@ -7,7 +7,7 @@ type Run = { className: string; width: number; height: number; d: string; fittin
 
 const runs: Record<"hero" | "head", Run[]> = {
   hero: [
-    { className: "bl-left", width: 120, height: 300, d: "M -4 270 H 62 a 24 24 0 0 0 24 -24 V 30", fittings: [[36, 270, 90], [86, 150, 0]] },
+    { className: "bl-left", width: 120, height: 420, d: "M -4 30 H 62 a 24 24 0 0 1 24 24 V 366 a 24 24 0 0 1 -24 24 H -4", fittings: [[36, 30, 90], [86, 210, 0], [36, 390, 90]] },
     {
       className: "bl-right",
       width: 130,

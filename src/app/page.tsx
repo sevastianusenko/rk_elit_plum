@@ -5,16 +5,19 @@ import Link from "next/link";
 import { business, smsHref, telHref } from "@/lib/business";
 import { serviceGroups, serviceHref } from "@/lib/services";
 import { AreaMap } from "@/components/AreaMap";
+import { BeforeAfter } from "@/components/BeforeAfter";
 import { LeadForm } from "@/components/LeadForm";
+import { LineIcon, type LineIconName } from "@/components/LineIcon";
 import { ProjectCard } from "@/components/ProjectCard";
 import { WhyUs } from "@/components/WhyUs";
 import { areaHref } from "@/lib/areas";
 import { regionPages } from "@/lib/cities";
 import { HeroLines } from "@/components/HeroLines";
-import { ServiceIcon } from "@/components/ServiceIcons";
+import { ServiceIcon, type ServiceIconName } from "@/components/ServiceIcons";
 import {
   getProject,
   photoSize,
+  monthLabel,
   photoSrc,
   place,
   projectHref,
@@ -140,11 +143,43 @@ const howJob = (() => {
   if (!p) throw new Error("home: no project K25 for the how-it-works photos");
   return p;
 })();
-const howShots = ["Before", "What we found", "After"].map((label, i) => {
-  const ph = howJob.photos.find((x) => x.out.endsWith(`-${i + 1}.jpg`));
-  if (!ph) throw new Error(`home: how-it-works photo K25-${i + 1} missing`);
-  return { ...ph, ...photoSize(ph.out), label };
-});
+const howShots = ["Before", "What we found", "After"].map((label, i) => ({ ...shot(howJob.id, i + 1), label }));
+
+// Finds photo n of a job by its id, with the size the image needs.
+function shot(id: string, n: number) {
+  const ph = projects.find((p) => p.id === id)?.photos.find((x) => x.out.endsWith(`-${n}.jpg`));
+  if (!ph) throw new Error(`home: photo ${id}-${n} missing`);
+  return { ...ph, ...photoSize(ph.out) };
+}
+
+// "What we fix": one finished job on top of each group card. None of them repeats in the hero or in the jobs below.
+const groupPhotos: Record<ServiceIconName, { photo: ReturnType<typeof shot>; position: string }> = {
+  leak: { photo: shot("J42", 3), position: "50% 42%" },
+  drain: { photo: shot("J25", 1), position: "50% 48%" },
+  toilet: { photo: shot("T-158", 3), position: "50% 42%" },
+  faucet: { photo: shot("K73", 3), position: "50% 52%" },
+  pipe: { photo: shot("K62", 9), position: "50% 50%" },
+  heater: { photo: shot("T-010", 2), position: "50% 38%" },
+  outdoor: { photo: shot("J73", 3), position: "50% 55%" },
+  build: { photo: shot("K8", 8), position: "50% 48%" },
+};
+
+// The job with the slider: both photos were taken from the same spot, so the old drain turns into the new one.
+const slideJob = (() => {
+  const p = getProject("tub-drain-replacement-collingswood-nj");
+  if (!p) throw new Error("home: no project tub-drain-replacement-collingswood-nj");
+  return { project: p, before: shot(p.id, 1), after: shot(p.id, 2) };
+})();
+
+// Photo beside the "Why" cards: new copper behind a tub in Ambler.
+const whyPhoto = shot("K69", 6);
+
+// What helps us answer from a text or the form. Short version of the list on the contact page.
+const helps: { icon: LineIconName; title: string; text: string }[] = [
+  { icon: "camera", title: "Two photos", text: "One wide shot of the room, one up close on the leak or the part." },
+  { icon: "clock", title: "Since when", text: "When you first noticed it, and whether it's getting worse." },
+  { icon: "pin", title: "Your town or ZIP", text: "So we can tell you when we can come." },
+];
 
 // One article each for the top three priority services: leaks, drains, toilets.
 const homeArticles = [
@@ -177,7 +212,7 @@ function StepPhoto({ shot }: { shot: (typeof howShots)[number] }) {
 
 export default function Home() {
   const tt = business.thumbtack;
-  const recent = projects.slice(0, 6);
+  const recent = projects.filter((p) => p.id !== slideJob.project.id).slice(0, 3);
   // Only jobs with a page of their own: the smaller ones (photos and a caption) are not behind these cards.
   const jobCount = projects.length;
 
@@ -255,19 +290,24 @@ export default function Home() {
           <ul>
             <li>
               {/* Seva, 2026-12-17. UNCONFIRMED with Roman: the reply time (business.replyWithin). */}
+              <LineIcon name="clock" />
               <b>Answer within {business.replyWithin}</b>to your text or call
             </li>
             <li>
               {/* Seva, 2026-12-17: "100% satisfied customers" in place of "Hired 292 times". */}
+              <LineIcon name="star" />
               <b>100% satisfied customers</b>hired {tt.hiredCount} times on Thumbtack
             </li>
             <li>
+              <LineIcon name="award" />
               <b>{tt.award}</b>Thumbtack award
             </li>
             <li>
+              <LineIcon name="wrench" />
               <b>No subcontractors</b>we do the work ourselves
             </li>
             <li>
+              <LineIcon name="badge" />
               <b>1-year warranty</b>on labor
             </li>
           </ul>
@@ -295,9 +335,18 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="grid">
+          <div className="grid home-svcs">
             {serviceGroups.map((group) => (
               <article className="card" key={group.title}>
+                <div className="card-photo">
+                  <Image
+                    src={photoSrc(groupPhotos[group.icon].photo.out)}
+                    alt={groupPhotos[group.icon].photo.alt}
+                    fill
+                    sizes="(max-width: 760px) 40vw, (max-width: 1080px) 50vw, 290px"
+                    style={{ objectPosition: groupPhotos[group.icon].position }}
+                  />
+                </div>
                 <div className="card-head">
                   <ServiceIcon name={group.icon} />
                   <h3>{group.title}</h3>
@@ -314,7 +363,10 @@ export default function Home() {
               </article>
             ))}
           </div>
-          <div className="urgent">
+          <div className="urgent urgent-home">
+            <span className="urgent-icon">
+              <LineIcon name="drop" />
+            </span>
             <div>
               <b>Water on the floor right now?</b>
               <p>
@@ -396,15 +448,49 @@ export default function Home() {
             <div>
               <p className="intro">
                 Each job has its own page: what was wrong, what we found and
-                what we did. These are the latest of {jobCount}.
+                what we did.
               </p>
               <p className="more-links">
                 <Link href="/projects">
-                  See all {jobCount} jobs with photos
+                  See all {jobCount} projects
                 </Link>
               </p>
             </div>
           </div>
+          <article className="ba-feature">
+            <BeforeAfter
+              before={{ src: photoSrc(slideJob.before.out), alt: slideJob.before.alt }}
+              after={{ src: photoSrc(slideJob.after.out), alt: slideJob.after.alt }}
+              sizes="(max-width: 1080px) 100vw, 620px"
+              position="50% 30%"
+            />
+            <div className="ba-text">
+              <p className="pcard-service">{serviceLabel(slideJob.project.service)}</p>
+              <h3>{slideJob.project.title}</h3>
+              <p className="pcard-meta">
+                {place(slideJob.project)} · {monthLabel(slideJob.project.month)}
+              </p>
+              <dl>
+                <div>
+                  <dt>What was wrong</dt>
+                  <dd>
+                    The brass drain and overflow under a cast iron tub had green
+                    corrosion at the joints.
+                  </dd>
+                </div>
+                <div>
+                  <dt>What we did</dt>
+                  <dd>
+                    Took the brass out and put in a new PVC tub drain, overflow
+                    and tailpiece on the drain line already there.
+                  </dd>
+                </div>
+              </dl>
+              <p className="ba-link">
+                <Link href={projectHref(slideJob.project.slug)}>See this job</Link>
+              </p>
+            </div>
+          </article>
           <div className="pgrid">
             {recent.map((p) => (
               <ProjectCard key={p.slug} project={p} />
@@ -419,7 +505,7 @@ export default function Home() {
         </div>
       </section>
 
-      <WhyUs />
+      <WhyUs photo={{ src: photoSrc(whyPhoto.out), alt: whyPhoto.alt }} />
 
       <ReviewRow picks={[]} />
 
@@ -481,6 +567,7 @@ export default function Home() {
         <div className="wrap">
           <div className="where-grid">
             <div>
+              <p className="eyebrow">Where we work</p>
               <h2 id="where-title">
                 Plumber in Bucks County, Philadelphia and New Jersey
               </h2>
@@ -524,6 +611,15 @@ export default function Home() {
                     </Link>
                   </li>
                 ))}
+                {/* Seven areas leave one free place in two columns: the way to the full map. */}
+                <li>
+                  <Link className="town-all" href="/service-areas">
+                    Every town on the map
+                    <svg className="go" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                </li>
               </ul>
             </div>
             <div className="areas-map-card">
@@ -546,6 +642,15 @@ export default function Home() {
               Same as a text: a few words about the problem and a photo or two.
               We&apos;ll reply with what we see and when we can come.
             </p>
+            <ul className="lead-helps">
+              {helps.map((h) => (
+                <li key={h.title}>
+                  <LineIcon name={h.icon} />
+                  <b>{h.title}</b>
+                  <span>{h.text}</span>
+                </li>
+              ))}
+            </ul>
             <p className="alt">
               Faster: text <a href={smsHref}>{business.phone.display}</a>
             </p>

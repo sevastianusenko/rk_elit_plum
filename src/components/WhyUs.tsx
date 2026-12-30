@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ThumbtackLink } from "@/components/ThumbtackLink";
 import { business } from "@/lib/business";
 import { reviewSource } from "@/lib/reviews";
@@ -29,11 +30,17 @@ const reasons = [
   },
 ];
 
-export function WhyUs({ title = `Why ${business.brand}` }: { title?: string }) {
+/** photo: a tall job photo beside the cards (home page). Without it the four cards stand in one row. */
+export function WhyUs({ title = `Why ${business.brand}`, photo }: { title?: string; photo?: { src: string; alt: string } }) {
   const t = business.thumbtack;
   return (
-    <section className="section why" aria-labelledby="why-title">
+    <section className={photo ? "section why has-photo" : "section why"} aria-labelledby="why-title">
       <div className="wrap">
+        {photo && (
+          <div className="why-photo">
+            <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 1080px) 100vw, 400px" />
+          </div>
+        )}
         <div className="why-head">
           <h2 id="why-title">{title}</h2>
           <p className="why-score">

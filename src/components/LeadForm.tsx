@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
+import { LineIcon } from "@/components/LineIcon";
 import { business, smsHref } from "@/lib/business";
 
 // Two fields and photos (Seva, 2026-12-30: "make it simpler"). Only the phone number is required.
@@ -158,6 +159,7 @@ export function LeadForm() {
         <div className="files">
           {photos.length < MAX_PHOTOS && (
             <label className="files-btn">
+              <LineIcon name="camera" />
               {photos.length ? "Add more photos" : "Add photos"}
               <input
                 className="sr-only"

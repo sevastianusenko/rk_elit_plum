@@ -40,20 +40,6 @@ export function AreaMap({ focus }: { focus?: { region?: string; city?: string } 
         <path className="map-river" d={data.river} />
         <path className="map-flow" d={data.river} />
 
-        <g className="map-labels">
-          {data.labels.map((l) => (
-            <Link key={l.region} href={areaHref(l.region)}>
-              <text x={l.x} y={l.y} textAnchor="middle">
-                {l.lines.map((line, i) => (
-                  <tspan key={line} x={l.x} dy={i === 0 ? 0 : "1.15em"}>
-                    {line}
-                  </tspan>
-                ))}
-              </text>
-            </Link>
-          ))}
-        </g>
-
         <g className="map-towns">
           {towns.map((t) => (
             <Link
@@ -67,6 +53,21 @@ export function AreaMap({ focus }: { focus?: { region?: string; city?: string } 
                 {/* One string: React needs a single text child in <title>, or hydration fails. */}
                 <title>{`${t.town}, ${t.state}`}</title>
               </circle>
+            </Link>
+          ))}
+        </g>
+
+        {/* Region names lie over the dots, so a busy town never covers a name. */}
+        <g className="map-labels">
+          {data.labels.map((l) => (
+            <Link key={l.region} href={areaHref(l.region)}>
+              <text x={l.x} y={l.y} textAnchor="middle">
+                {l.lines.map((line, i) => (
+                  <tspan key={line} x={l.x} dy={i === 0 ? 0 : "1.15em"}>
+                    {line}
+                  </tspan>
+                ))}
+              </text>
             </Link>
           ))}
         </g>
