@@ -386,6 +386,19 @@ h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw
 .form-note { font-size: 14px; color: var(--muted); margin: 0; }
 .status { grid-column: 1 / -1; margin: 0; padding: 12px 14px; font-size: 15.5px; border-left: 4px solid var(--blue); background: var(--tint); color: var(--ink); }
 .status.error { border-left-color: var(--danger); }
+/* The short form: phone, message, photos, one wide button. */
+.form-short, .form-sent { grid-template-columns: minmax(0, 1fr); }
+.form-short .field input { font-size: 18px; min-height: 54px; }
+.form-short .field textarea { min-height: 104px; }
+.form-short .files-btn { justify-content: center; }
+.form-short .btn { flex: 0 1 260px; min-height: 56px; font-size: 17px; }
+.field-error { margin: 0; font-size: 15px; font-weight: 600; color: var(--danger); }
+.field input[aria-invalid="true"] { border-color: var(--danger); }
+.form-sent { gap: 10px; border-left: 4px solid var(--blue); outline: none; }
+.form-sent h3 { font-family: var(--display); font-weight: 700; font-size: 24px; color: var(--ink); margin: 0; }
+.form-sent p { margin: 0; }
+.form-sent a { font-weight: 700; color: var(--blue); white-space: nowrap; }
+.nowrap { white-space: nowrap; }
 
 /* footer */
 .footer { background: var(--topbar); color: #c6d4dc; font-size: 15px; padding: 64px 0 28px; }
@@ -1220,7 +1233,7 @@ html { scroll-behavior: smooth; }
 .values .value-quote span::before { content: "— "; }
 .prose p { margin: 0 0 16px; }
 .prose h2 { margin-bottom: 16px; }
-.prose a, .sitemap-cols a, .legal a { color: var(--blue); }
+.prose a, .sitemap-cols a, .legal a:not(.btn) { color: var(--blue); }
 /* /sitemap and legal pages */
 .sitemap-cols { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; }
 .sitemap-cols h2 { font-size: 20px; margin: 0 0 10px; }
@@ -1450,6 +1463,8 @@ html { scroll-behavior: smooth; }
   .urgent .btn { margin-left: 0; width: 100%; }
   .form { grid-template-columns: 1fr; padding: 20px; }
   .form-foot .btn { width: 100%; }
+  .form-short .btn { flex-basis: 100%; }
+  .form-short .files-btn { width: 100%; }
   .phead { padding: 28px 0 36px; }
   .facts { gap: 12px 28px; }
   .gallery, .pgrid, .pgrid-2 { grid-template-columns: 1fr; gap: 24px; }

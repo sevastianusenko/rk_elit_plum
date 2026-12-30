@@ -7,7 +7,7 @@ import { business, telHref } from "@/lib/business";
 // Draft for Seva and Roman to approve; not legal advice.
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: `What ${business.brand} does with the name, phone number, email and photos you send through this website.`,
+  description: `What ${business.brand} does with the phone number, message and photos you send through this website.`,
   alternates: { canonical: "/privacy" },
 };
 
@@ -27,8 +27,8 @@ export default function PrivacyPage() {
 
         <h2>What we collect</h2>
         <p>
-          Only what you send us in the request form: your name, phone number, email if you give it, your message and
-          any photos you attach. If you text, call or email us instead, we get what you send that way.
+          Only what you send us in the request form: your phone number, your message (with your name and
+          town if you write them) and any photos you attach. If you text, call or email us instead, we get what you send that way.
         </p>
         <p>
           The site sets no cookies, runs no analytics or ad trackers, and loads its fonts from this site rather than

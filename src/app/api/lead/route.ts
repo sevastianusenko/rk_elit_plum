@@ -1,15 +1,10 @@
-import { business } from "@/lib/business";
-
 // Lead form endpoint. Sends the request with photos by email through Resend.
-// Needs RESEND_API_KEY, LEAD_TO and LEAD_FROM (a sender on a verified domain). Until the domain is decided
-// these are not set, and the form answers with a clear message to text instead.
+// Needs RESEND_API_KEY, LEAD_TO and LEAD_FROM (a sender on a verified domain).
+// Two callers: the form's script (asks for JSON), and the browser itself when the page's scripts don't run
+// (asks for a page, so it gets sent on to /request-sent or /request-problem).
 
 const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 const MAX_FILES = 5;
-
-function json(status: number, message: string) {
-  return Response.json({ message }, { status });
-}
 
 function clean(value: FormDataEntryValue | null, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -19,35 +14,57 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+function isPhoto(f: FormDataEntryValue): f is File {
+  return f instanceof File && f.size > 0 && (f.type.startsWith("image/") || /\.(hei[cf]|jpe?g|png|webp)$/i.test(f.name));
+}
+
+function refererPath(request: Request) {
+  try {
+    return new URL(request.headers.get("referer") ?? "").pathname;
+  } catch {
+    return "";
+  }
+}
+
 export async function POST(request: Request) {
+  const wantsPage = (request.headers.get("accept") ?? "").includes("text/html");
+  const answer = (status: number, message: string) =>
+    wantsPage
+      ? new Response(null, { status: 303, headers: { Location: status === 200 ? "/request-sent" : "/request-problem" } })
+      : Response.json({ message }, { status });
+
   let data: FormData;
   try {
     data = await request.formData();
   } catch {
-    return json(400, "The form didn't go through.");
+    return answer(400, "The form didn't go through.");
   }
 
   // Spam trap filled in: answer as if sent, send nothing.
-  if (clean(data.get("leave_empty"), 200)) return json(200, "Sent.");
+  if (clean(data.get("leave_empty"), 200)) return answer(200, "Sent.");
 
-  const name = clean(data.get("name"), 80);
   const phone = clean(data.get("phone"), 30);
-  const email = clean(data.get("email"), 120);
-  const town = clean(data.get("town"), 60);
-  const page = clean(data.get("page"), 200);
   const message = clean(data.get("message"), 3000);
-  if (!name || !phone || !message) return json(400, "Please fill in your name, phone and what's going on.");
+  const page = clean(data.get("page"), 200) || refererPath(request);
+  if (phone.replace(/\D/g, "").length < 7) return answer(400, "Please add your phone number.");
 
-  const files = data.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0).slice(0, MAX_FILES);
-  const total = files.reduce((sum, f) => sum + f.size, 0);
-  if (total > MAX_TOTAL_BYTES) return json(413, "The photos are too large together. Send fewer, or text them.");
-  if (files.some((f) => !f.type.startsWith("image/"))) return json(415, "Only photos can be attached.");
+  // Photos never stop a request: what doesn't fit is left out and mentioned in the email.
+  const sent = data.getAll("photos").filter(isPhoto);
+  const files: File[] = [];
+  let total = 0;
+  for (const f of sent) {
+    if (files.length === MAX_FILES || total + f.size > MAX_TOTAL_BYTES) continue;
+    files.push(f);
+    total += f.size;
+  }
+  const left = sent.length - files.length;
 
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.LEAD_TO;
   const from = process.env.LEAD_FROM;
   if (!apiKey || !to || !from) {
-    return json(503, "The form isn't connected yet.");
+    console.error("lead: the form isn't connected");
+    return answer(503, "The form isn't connected yet.");
   }
 
   const attachments = await Promise.all(
@@ -57,32 +74,39 @@ export async function POST(request: Request) {
     })),
   );
 
+  // Name, town and email come only from a page opened before the form was made shorter.
   const lines = [
-    ["Name", name],
     ["Phone", phone],
-    ["Town", town || "not given"],
-    ["Email", email || "not given"],
-    ["Photos", String(files.length)],
+    ["Name", clean(data.get("name"), 80)],
+    ["Town", clean(data.get("town"), 60)],
+    ["Email", clean(data.get("email"), 120)],
+    ["Photos", `${files.length}${left ? ` (${left} more didn't fit, ask for them by text)` : ""}`],
     ["Sent from", page || "unknown page"],
-  ];
+  ].filter(([, v]) => v);
   const html =
     `<h2>New request from the website</h2>` +
     `<table>${lines.map(([k, v]) => `<tr><td><b>${k}</b></td><td>${escapeHtml(v)}</td></tr>`).join("")}</table>` +
-    `<p style="white-space:pre-wrap">${escapeHtml(message)}</p>`;
+    `<p style="white-space:pre-wrap">${escapeHtml(message || "No message, only the phone number.")}</p>`;
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      reply_to: email || undefined,
-      subject: `Website request: ${name}, ${phone}`,
-      html,
-      attachments,
-    }),
-  });
-
-  if (!res.ok) return json(502, "The form didn't go through.");
-  return json(200, "Sent. We'll get back to you.");
+  let status = 0;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        reply_to: clean(data.get("email"), 120) || undefined,
+        subject: `Website request: ${phone}${message ? `, ${message.replace(/\s+/g, " ").slice(0, 60)}` : ""}`,
+        html,
+        attachments,
+      }),
+    });
+    status = res.status;
+    if (res.ok) return answer(200, "Sent. We'll get back to you.");
+  } catch {
+    // No answer from the mail service: reported below like any other failure.
+  }
+  console.error(`lead: the mail service refused the request, status ${status}`);
+  return answer(502, "The form didn't go through.");
 }

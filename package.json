@@ -26,5 +26,12 @@
     "topojson-client": "^3.1.0",
     "typescript": "^5",
     "us-atlas": "^3.0.1"
-  }
+  },
+  "browserslist": [
+    "chrome 100",
+    "edge 100",
+    "firefox 100",
+    "safari 15.4",
+    "ios_saf 15.4"
+  ]
 }
