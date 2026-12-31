@@ -14,6 +14,9 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+// The mail service refuses the whole email when the reply address is malformed, so a typo must not get that far.
+const isEmail = (s: string) => /^[\w%+'-]+(\.[\w%+'-]+)*@([a-z0-9-]+\.)+[a-z]{2,}$/i.test(s);
+
 function isPhoto(f: FormDataEntryValue): f is File {
   return f instanceof File && f.size > 0 && (f.type.startsWith("image/") || /\.(hei[cf]|jpe?g|png|webp)$/i.test(f.name));
 }
@@ -45,6 +48,7 @@ export async function POST(request: Request) {
 
   const phone = clean(data.get("phone"), 30);
   const message = clean(data.get("message"), 3000);
+  const email = clean(data.get("email"), 120);
   const page = clean(data.get("page"), 200) || refererPath(request);
   if (phone.replace(/\D/g, "").length < 7) return answer(400, "Please add your phone number.");
 
@@ -74,19 +78,20 @@ export async function POST(request: Request) {
     })),
   );
 
-  // Name, town and email come only from a page opened before the form was made shorter.
+  // Name and town come only from a page opened before the form was made shorter.
   const lines = [
     ["Phone", phone],
     ["Name", clean(data.get("name"), 80)],
     ["Town", clean(data.get("town"), 60)],
-    ["Email", clean(data.get("email"), 120)],
+    ["Address", clean(data.get("address"), 160)],
+    ["Email", email],
     ["Photos", `${files.length}${left ? ` (${left} more didn't fit, ask for them by text)` : ""}`],
     ["Sent from", page || "unknown page"],
   ].filter(([, v]) => v);
   const html =
     `<h2>New request from the website</h2>` +
     `<table>${lines.map(([k, v]) => `<tr><td><b>${k}</b></td><td>${escapeHtml(v)}</td></tr>`).join("")}</table>` +
-    `<p style="white-space:pre-wrap">${escapeHtml(message || "No message, only the phone number.")}</p>`;
+    `<p style="white-space:pre-wrap">${escapeHtml(message || "No message.")}</p>`;
 
   let status = 0;
   try {
@@ -96,7 +101,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from,
         to: [to],
-        reply_to: clean(data.get("email"), 120) || undefined,
+        reply_to: isEmail(email) ? email : undefined,
         subject: `Website request: ${phone}${message ? `, ${message.replace(/\s+/g, " ").slice(0, 60)}` : ""}`,
         html,
         attachments,

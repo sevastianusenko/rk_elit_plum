@@ -2,9 +2,10 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import { LineIcon } from "@/components/LineIcon";
-import { business, smsHref } from "@/lib/business";
+import { business, smsHref, telHref } from "@/lib/business";
 
-// Two fields and photos (Seva, 2026-12-30: "make it simpler"). Only the phone number is required.
+// Only the phone number is required (Seva, 2026-12-30: "make it simpler"). Address and email are optional, and the
+// note under the button sends emergencies to the phone (both asked for by the client, 2026-12-30).
 // The form also works when the page's scripts don't run: it is a plain POST to /api/lead, which answers with a page
 // (/request-sent or /request-problem). Before that an old Safari just reloaded the page and the request was lost.
 
@@ -153,7 +154,17 @@ export function LeadForm() {
       </div>
       <div className="field">
         <label htmlFor="lead-message">What&apos;s going on?</label>
-        <textarea id="lead-message" name="message" maxLength={3000} placeholder="Your name, your town, and what's leaking or clogged" />
+        <textarea id="lead-message" name="message" maxLength={3000} placeholder="Your name, and what's leaking or clogged" />
+      </div>
+      <div className="field-pair">
+        <div className="field">
+          <label htmlFor="lead-address">Address <small>(optional)</small></label>
+          <input id="lead-address" name="address" type="text" autoComplete="address-line1" maxLength={160} placeholder="Street, town or ZIP" />
+        </div>
+        <div className="field">
+          <label htmlFor="lead-email">Email <small>(optional)</small></label>
+          <input id="lead-email" name="email" type="email" autoComplete="email" maxLength={120} />
+        </div>
       </div>
       {ready && (
         <div className="files">
@@ -204,6 +215,16 @@ export function LeadForm() {
           {status.kind === "sending" ? "Sending…" : status.kind === "adding" ? "Adding photos…" : "Send"}
         </button>
         <p className="form-note">Goes straight to our inbox. A text is faster.</p>
+      </div>
+      <div className="form-urgent">
+        <p>
+          <b>Emergency? Call us.</b>
+          Don&apos;t wait for a reply to this form.
+        </p>
+        <a href={telHref}>
+          <LineIcon name="call" />
+          {business.phone.display}
+        </a>
       </div>
     </form>
   );

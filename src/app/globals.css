@@ -391,11 +391,20 @@ h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw
 .form-note { font-size: 14px; color: var(--muted); margin: 0; }
 .status { grid-column: 1 / -1; margin: 0; padding: 12px 14px; font-size: 15.5px; border-left: 4px solid var(--blue); background: var(--tint); color: var(--ink); }
 .status.error { border-left-color: var(--danger); }
-/* The short form: phone, message, photos, one wide button. */
+/* The short form: phone, message, optional address and email, photos, one wide button, the emergency note. */
 .form-short, .form-sent { grid-template-columns: minmax(0, 1fr); }
 .form-short .field input { font-size: 18px; min-height: 54px; }
 .form-short .field textarea { min-height: 104px; }
+.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+.form-short .field-pair input { font-size: 16px; min-height: 50px; }
 .form-short .files-btn { justify-content: center; }
+.form-urgent { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 20px; background: #12303f; color: #c9d7df; }
+.form-urgent p { margin: 0; font-size: 15.5px; line-height: 1.5; }
+.form-urgent b { display: block; font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.3; color: #fff; }
+.form-urgent a { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 20px; border: 2px solid #fff; border-radius: 2px; font-family: var(--display); font-weight: 700; font-size: 17px; color: #fff; white-space: nowrap; transition: background .15s, color .15s; }
+.form-urgent a:hover { background: #fff; color: #12303f; }
+.form-urgent a:focus-visible { outline-color: #29a8d0; }
+.form-urgent svg { width: 22px; height: 22px; }
 .form-short .btn { flex: 0 1 260px; min-height: 56px; font-size: 17px; }
 .field-error { margin: 0; font-size: 15px; font-weight: 600; color: var(--danger); }
 .field input[aria-invalid="true"] { border-color: var(--danger); }
@@ -1624,6 +1633,8 @@ html { scroll-behavior: smooth; }
   .form-foot .btn { width: 100%; }
   .form-short .btn { flex-basis: 100%; }
   .form-short .files-btn { width: 100%; }
+  .field-pair { grid-template-columns: minmax(0, 1fr); }
+  .form-urgent { flex-direction: column; align-items: stretch; padding: 18px; }
   .phead { padding: 28px 0 36px; }
   .facts { gap: 12px 28px; }
   .gallery, .pgrid, .pgrid-2 { grid-template-columns: 1fr; gap: 24px; }
